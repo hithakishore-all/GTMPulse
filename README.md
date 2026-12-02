@@ -19,19 +19,20 @@ GTM Pulse is the measurement and learning layer for an AI go-to-market toolkit (
 3. [Ways to run it](#ways-to-run-it)
 4. [Using the web console](#using-the-web-console)
 5. [Using the Slack bot](#using-the-slack-bot)
-6. [Ask Claude (MCP)](#ask-claude-mcp)
-7. [The demo records](#the-demo-records)
-8. [How it works](#how-it-works)
-9. [Beyond the prototype](#beyond-the-prototype)
-10. [Full setup](#full-setup)
-11. [Configuration reference](#configuration-reference)
-12. [HTTP API](#http-api)
-13. [Testing](#testing)
-14. [Project layout](#project-layout)
-15. [Security and data handling](#security-and-data-handling)
-16. [Troubleshooting](#troubleshooting)
-17. [FAQ and known limitations](#faq-and-known-limitations)
-18. [License](#license)
+6. [Feedback Loop](#feedback-loop)
+7. [Ask Claude (MCP)](#ask-claude-mcp)
+8. [The demo records](#the-demo-records)
+9. [How it works](#how-it-works)
+10. [Beyond the prototype](#beyond-the-prototype)
+11. [Full setup](#full-setup)
+12. [Configuration reference](#configuration-reference)
+13. [HTTP API](#http-api)
+14. [Testing](#testing)
+15. [Project layout](#project-layout)
+16. [Security and data handling](#security-and-data-handling)
+17. [Troubleshooting](#troubleshooting)
+18. [FAQ and known limitations](#faq-and-known-limitations)
+19. [License](#license)
 
 ## Why this exists
 
@@ -93,9 +94,10 @@ Open <http://127.0.0.1:3000>. That's the full console on the shipped engine snap
 | **Adoption** | Are sellers acting on recommendations? | Filter by product. Read the funnel from viewed to meeting, the acceptance, execution and retention rates, weekly active sellers, and override reasons. |
 | **Customer signals** | What are buyers telling us across all replies? | Compare the signal mix for Pulse-tracked outreach against the holdout, check classifier quality, see product-feedback themes, and filter all replies by class. |
 | **Impact** | What business value resulted? | See the attribution ladder (assisted, influenced, attributable), Pulse vs. holdout rates, and the ROI worked out line by line. |
+| **Feedback loop** | What should the toolkit change, and did the last change work? | Approve, edit or dismiss capped proposals with their evidence; keep or roll back canaries; send a data fix to BGI. Set **Viewing as** to Jordan Blake (RevOps) or Nora Quinn (Enablement) |
 | **How it works** | How did we get these numbers? | See the run ID, engine version, hand-offs made this session and the audit trail. |
 
-**Viewing as** (top right) picks which seller you are. Approve buttons only work for the account owner. Maya Chen owns Northwind Logistics, Quillon Retail and Solano Energy, Sam Okafor owns Halcyon Health and Tessellate Insurance, Diego Alvarez owns Brightline Foods, Cobalt Freight and Kestrel Media, and Priya Natarajan owns Arbor Labs and Pinewood Schools.
+**Viewing as** (top right) picks who you are. Feedback Loop changes belong to Jordan Blake (RevOps lead: Account Focus, BGI, GTM Orbit) and Nora Quinn (Enablement lead: SalesLore). Approve buttons only work for the account owner. Maya Chen owns Northwind Logistics, Quillon Retail and Solano Energy, Sam Okafor owns Halcyon Health and Tessellate Insurance, Diego Alvarez owns Brightline Foods, Cobalt Freight and Kestrel Media, and Priya Natarajan owns Arbor Labs and Pinewood Schools.
 
 ## Using the Slack bot
 
@@ -105,6 +107,7 @@ After [Slack setup](docs/SETUP_SLACK.md):
 | --- | --- |
 | `/pulse` | Your inbox: signals and items waiting on you, as cards with **Approve**, **Edit** and **Dismiss** |
 | `/pulse digest` | Team numbers: north star, positive reply rate vs. holdout, adoption, attribution, signal mix |
+| `/pulse loop` | Feedback Loop proposals and canary reviews, with buttons for the settings owner |
 | `/pulse <account>` | One account's card, for example `/pulse northwind` |
 | `/pulse help` | The command list |
 
@@ -112,6 +115,12 @@ After [Slack setup](docs/SETUP_SLACK.md):
 - **Edit** opens a box to reword the action, then approves it.
 - **Dismiss** asks for a reason.
 - **Owner rule:** buttons appear only for the account owner. Slack users are mapped to sellers with `PULSE_SLACK_OWNERS`. Anyone else gets a read-only card.
+
+## Feedback Loop
+
+GTM Pulse doesn't just measure; it learns, with a person approving every change. The **Feedback loop** tab turns what Pulse measured into small, capped proposals for Account Focus, Buying Group Intelligence and SalesLore. For example: *promote VP of Operations in Logistics 1.00 → 1.18*, with Northwind's "I'd also like our VP of Operations to join" as evidence. The owner approves, the change runs on 50% of new recommendations, and Pulse keeps it or rolls it back against the other 50%. Too little data, protected segments and bad contact data are stopped before approval.
+
+Details, rules and demo records: [docs/FEEDBACK_LOOP.md](docs/FEEDBACK_LOOP.md).
 
 ## Ask Claude (MCP)
 
@@ -274,6 +283,7 @@ GTMPulse/
 │   ├── src/
 │   │   ├── engine.js           # shared engine (Node + browser)
 │   │   ├── decisions.js        # owner-only, idempotent decision rules (Node + browser)
+│   │   ├── loop.js             # Feedback Loop: proposals, guardrails, canary reviews (Node + browser)
 │   │   ├── server.js · index.js · config.js
 │   │   ├── store-live.js · store-offline.js
 │   │   ├── slack.js · slack-blocks.js

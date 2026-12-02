@@ -7,6 +7,7 @@
 | Data generator | `data/generate_data.py` | Deterministically writes `seed.json`, `03_seed.sql`, `05_checks.sql`, `06_sync_salesforce.sample.sql` and `seed.apex` |
 | Engine | `app/src/engine.js` | Classifies replies, validates, recommends, computes metrics. Runs in Node and the browser |
 | Decision rules | `app/src/decisions.js` | Owner-only, idempotent decisions and hand-offs. Runs in Node and the browser |
+| Feedback Loop | `app/src/loop.js` | Capped, evidence-backed proposals, stop rules and canary reviews. See [FEEDBACK_LOOP.md](FEEDBACK_LOOP.md) |
 | Engine run | `app/src/engine-run.js` | Reads Postgres inputs in order, writes the run, signals and audit in one transaction |
 | Stores | `app/src/store-live.js`, `store-offline.js` | The same interface over Postgres or `fixtures/run.json` |
 | Web console + API | `app/src/server.js`, `app/public/` | Express API, static console |

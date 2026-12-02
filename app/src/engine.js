@@ -12,7 +12,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const ENGINE_VERSION = '1.0.1';
+  const ENGINE_VERSION = '1.1.0';
   const MAX_RETRIES = 2;
 
   const CLASSES = {
@@ -285,11 +285,27 @@
     const metrics = computeMetrics(seed, { evByRec, has, first, signals, stalls, sellers, accounts, recs, today });
     runId = `${runId}-${fnv(ENGINE_VERSION + JSON.stringify(signals.map((x) => [x.id, x.class, x.fields, x.confidence]))).slice(0, 6)}`;
     audit[0].detail.run_id = runId;
+    // Feedback Loop: proposals from what Pulse measured (only when the seed carries loop data)
+    let loop = null;
+    if (seed.loop_observations && seed.config.loop_policy) {
+      const L = typeof require === 'function' ? require('./loop') : (typeof self !== 'undefined' ? self.PulseLoop : null);
+      if (L) {
+        loop = L.computeLoop(seed, { signals });
+        runId = `${runId}${fnv(JSON.stringify([loop.proposals.map((p) => [p.id, p.param, p.proposed]), loop.canary_reviews.map((c) => [c.id, c.verdict])])).slice(0, 2)}`;
+        audit[0].detail.run_id = runId;
+        for (const p of loop.proposals) au('loop_proposal', { id: p.id, param: p.param, from: p.current, to: p.proposed, capped: p.capped, evidence: p.evidence.evidence_count });
+        for (const b of loop.blocked) au('loop_blocked', { param: b.param, reason: b.reason });
+        for (const nd of loop.needs_more_data) au('loop_needs_more_data', { param: nd.param, needed: nd.needed });
+        for (const c of loop.canary_reviews) au('loop_canary_review', { change_id: c.change_id, verdict: c.verdict, diff_pts: c.diff_pts });
+      }
+    }
     au('metrics_computed', { north_star: metrics.north_star.value });
     au('run_completed', { run_id: runId, signals: signals.length, stalls: stalls.length, stale_contacts: staleContacts.length });
 
     signals.sort((a, b) => (b.hero_n ? 1 : 0) - (a.hero_n ? 1 : 0) || (a.hero_n || 0) - (b.hero_n || 0) || b.received_at.localeCompare(a.received_at));
-    return { run: { id: runId, engine_version: ENGINE_VERSION, input_hash: inputHash, demo_today: today }, signals, stalls, stale_contacts: staleContacts, metrics, audit };
+    const result = { run: { id: runId, engine_version: ENGINE_VERSION, input_hash: inputHash, demo_today: today }, signals, stalls, stale_contacts: staleContacts, metrics, audit };
+    if (loop) result.loop = loop;
+    return result;
   }
 
   function computeMetrics(seed, x) {

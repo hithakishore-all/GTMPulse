@@ -2,7 +2,7 @@
 const D = require('./decisions');
 
 const EMOJI = { high_intent: ':large_orange_circle:', future_buying: ':large_green_circle:', conditional: ':large_purple_circle:', negative: ':red_circle:', product_feedback: ':large_blue_circle:', insufficient: ':white_circle:' };
-const HELP = '*GTM Pulse*\n`/pulse` your inbox · `/pulse digest` team numbers · `/pulse <account>` one account · Only the account owner can approve. Pulse never contacts a buyer.';
+const HELP = '*GTM Pulse*\n`/pulse` your inbox · `/pulse digest` team numbers · `/pulse loop` Feedback Loop proposals · `/pulse <account>` one account · Only the owner can approve. Pulse never contacts a buyer.';
 const trunc = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + '…' : s || '');
 
 function decided(s, actionId) { return (s.decisions || []).find((d) => d.action_id === actionId); }
@@ -80,7 +80,7 @@ function findByAccount(s, q) {
 }
 function actionLabel(s, itemId, actionId) {
   const all = [...s.signals.flatMap((g) => g.actions), ...s.stalls.map((g) => g.action), ...s.stale_contacts.map((g) => g.action)];
-  const a = all.find((x) => x.id === actionId); return a && a.label;
+  const a = all.find((x) => x.id === actionId); return (a && a.label) || actionLabelAny(s, itemId, actionId);
 }
 function editModal(itemId, actionId, label) {
   return { type: 'modal', callback_id: 'edit_modal', private_metadata: JSON.stringify({ itemId, actionId }), title: { type: 'plain_text', text: 'Edit and approve' }, submit: { type: 'plain_text', text: 'Approve' },
@@ -98,4 +98,35 @@ function result(out) {
     : `:white_check_mark: Recorded: ${out.decision.decision}.`;
 }
 
-module.exports = { HELP, card, inbox, inboxItems, digest, findByAccount, actionLabel, editModal, dismissModal, result };
+function loop(s, me) {
+  const L = s.loop;
+  if (!L) return { text: 'Feedback Loop is not in this run.' };
+  const blocks = [{ type: 'header', text: { type: 'plain_text', text: 'GTM Pulse Feedback Loop' } },
+    { type: 'context', elements: [{ type: 'mrkdwn', text: `${L.proposals.length} proposals · ${L.canary_reviews.filter((c) => c.verdict === 'keep').length} canary to keep · ${L.canary_reviews.filter((c) => c.verdict === 'roll_back').length} to roll back · steps capped at ±${Math.round(L.policy.rules.max_step * 100)}% · approved changes start on a 50% canary` }] }];
+  const items = [...L.proposals, ...L.canary_reviews.filter((c) => c.actions.length), ...L.data_fixes];
+  for (const p of items) {
+    if (blocks.length > 44) break;
+    const owner = (s.owners || []).find((o) => o.id === p.owner_id) || { name: p.owner_id };
+    const head = p.kind === 'proposal' ? `*${p.label}* · ${p.product_name}: ${p.current.toFixed(2)} → ${p.proposed.toFixed(2)}${p.capped ? ` (capped from ${p.uncapped_step_pct > 0 ? '+' : ''}${p.uncapped_step_pct}%)` : ''}`
+      : p.kind === 'canary' ? `*${p.change_id} · ${p.label}*: treated ${p.treated.rate_pct}% vs control ${p.control.rate_pct}% → ${p.verdict === 'keep' ? 'keep' : 'roll back'}` : `*${p.label}* · data fix`;
+    const q = p.evidence && p.evidence.quotes && p.evidence.quotes[0];
+    blocks.push({ type: 'section', text: { type: 'mrkdwn', text: trunc(`${head}\n${p.why}${q ? `\n>“${q.quote}” (${q.account}, ${q.evidence_id})` : ''}`, 2900) } });
+    const a = p.actions[0];
+    const d = decided(s, a.id);
+    if (d) blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: `:white_check_mark: ${trunc(d.label, 200)} · *${d.decision}*` }] });
+    else if (me === p.owner_id) blocks.push({ type: 'actions', elements: [
+      { type: 'button', style: 'primary', text: { type: 'plain_text', text: 'Approve' }, action_id: `approve|${p.id}|${a.id}` },
+      { type: 'button', text: { type: 'plain_text', text: 'Edit' }, action_id: `edit|${p.id}|${a.id}` },
+      { type: 'button', text: { type: 'plain_text', text: 'Dismiss' }, action_id: `dismiss|${p.id}|${a.id}` }] });
+    else blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: `Only ${owner.name} can decide on this.` }] });
+  }
+  blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: `run ${s.run.id} · ${s.mode} · synthetic demo data` }] });
+  return { blocks, text: `${L.proposals.length} Feedback Loop proposals` };
+}
+function actionLabelAny(s, itemId, actionId) {
+  const L = s.loop; if (!L) return null;
+  const a = [...L.proposals, ...L.canary_reviews, ...L.data_fixes].flatMap((x) => x.actions).find((x) => x.id === actionId);
+  return a && a.label;
+}
+
+module.exports = { HELP, loop, actionLabelAny, card, inbox, inboxItems, digest, findByAccount, actionLabel, editModal, dismissModal, result };

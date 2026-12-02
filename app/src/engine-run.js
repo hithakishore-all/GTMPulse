@@ -7,7 +7,8 @@ const { Client } = require('pg');
 require('./config');
 const engine = require('./engine');
 
-const KINDS = { product: 'products', seller: 'sellers', account: 'accounts', contact: 'contacts', recommendation: 'recommendations', event: 'events', reply: 'replies', outcome: 'outcomes' };
+const KINDS = { product: 'products', seller: 'sellers', account: 'accounts', contact: 'contacts', recommendation: 'recommendations', event: 'events', reply: 'replies', outcome: 'outcomes',
+  owner: 'owners', loop_observation: 'loop_observations', loop_change: 'loop_changes', canary_observation: 'canary_observations' };
 
 async function readSeed(client) {
   const seed = { config: {} };
@@ -26,7 +27,7 @@ async function runEngine(adminUrl, log = console.log) {
   try {
     const seed = await readSeed(client);
     const out = engine.run(seed);
-    const output = Object.assign({ config: seed.config, sellers: seed.sellers, products: seed.products }, out);
+    const output = Object.assign({ config: seed.config, sellers: seed.sellers, owners: seed.owners || [], products: seed.products }, out);
     await client.query('BEGIN');
     const ins = await client.query('INSERT INTO gtm_pulse.runs (run_id, engine_version, input_hash, demo_today, output) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (run_id) DO NOTHING',
       [out.run.id, out.run.engine_version, out.run.input_hash, out.run.demo_today, output]);

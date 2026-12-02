@@ -1,6 +1,54 @@
 {
  "config": {
   "demo_today": "2026-12-01",
+  "loop_policy": {
+   "approved_at": "2026-11-05",
+   "protected": [
+    {
+     "floor": 1,
+     "param": "industry:Insurance",
+     "product": "account_focus",
+     "reason": "Strategic segment: named enterprise insurance accounts keep their priority floor"
+    }
+   ],
+   "rules": {
+    "canary_min_days": 21,
+    "canary_share": 0.5,
+    "damping": 0.25,
+    "max_step": 0.2,
+    "min_evidence": 3,
+    "min_sample": 20,
+    "z": 1.28
+   },
+   "version": "v3",
+   "weights": {
+    "account_focus": {
+     "industry:Biotech": 1,
+     "industry:Education": 1,
+     "industry:Energy": 1,
+     "industry:Financial services": 1,
+     "industry:Healthcare": 1,
+     "industry:Insurance": 1,
+     "industry:Logistics": 1,
+     "industry:Retail": 1
+    },
+    "bgi": {
+     "persona:*|Director of RevOps": 1,
+     "persona:*|Head of Procurement": 1,
+     "persona:*|VP Sales": 1,
+     "persona:Financial services|CFO": 1.15,
+     "persona:Logistics|VP of Operations": 1
+    },
+    "gtm_orbit": {
+     "cadence:follow_up_days": 2
+    },
+    "saleslore": {
+     "play:Healthcare|Executive briefing": 1,
+     "play:Healthcare|ROI calculator": 1,
+     "play:Healthcare|Security-first discovery": 1
+    }
+   }
+  },
   "nurture_days": 90,
   "review_threshold": 0.6,
   "roi_assumptions": {
@@ -133,6 +181,28 @@
    "segment": "SMB"
   }
  ],
+ "owners": [
+  {
+   "email": "jordan.blake@sellers.example",
+   "id": "R01",
+   "name": "Jordan Blake",
+   "owns": [
+    "account_focus",
+    "bgi",
+    "gtm_orbit"
+   ],
+   "role": "RevOps lead"
+  },
+  {
+   "email": "nora.quinn@sellers.example",
+   "id": "R02",
+   "name": "Nora Quinn",
+   "owns": [
+    "saleslore"
+   ],
+   "role": "Enablement lead"
+  }
+ ],
  "products": [
   {
    "features": [
@@ -176,8 +246,8 @@
   }
  ],
  "run": {
-  "id": "RUN-2026-12-01-905007ab-9c117e",
-  "engine_version": "1.0.1",
+  "id": "RUN-2026-12-01-905007ab-4c96b188",
+  "engine_version": "1.1.0",
   "input_hash": "905007ab",
   "demo_today": "2026-12-01"
  },
@@ -5834,8 +5904,8 @@
    "actor": "pulse_engine",
    "event_type": "run_started",
    "detail": {
-    "run_id": "RUN-2026-12-01-905007ab-9c117e",
-    "engine_version": "1.0.1",
+    "run_id": "RUN-2026-12-01-905007ab-4c96b188",
+    "engine_version": "1.1.0",
     "inputs": {
      "recommendations": 385,
      "events": 1617,
@@ -7436,21 +7506,1166 @@
   {
    "seq": 153,
    "actor": "pulse_engine",
+   "event_type": "loop_proposal",
+   "detail": {
+    "id": "FL-P01",
+    "param": "persona:Logistics|VP of Operations",
+    "from": 1,
+    "to": 1.18,
+    "capped": false,
+    "evidence": 24
+   }
+  },
+  {
+   "seq": 154,
+   "actor": "pulse_engine",
+   "event_type": "loop_proposal",
+   "detail": {
+    "id": "FL-P02",
+    "param": "persona:*|Head of Procurement",
+    "from": 1,
+    "to": 0.8,
+    "capped": true,
+    "evidence": 16
+   }
+  },
+  {
+   "seq": 155,
+   "actor": "pulse_engine",
+   "event_type": "loop_proposal",
+   "detail": {
+    "id": "FL-P03",
+    "param": "industry:Energy",
+    "from": 1,
+    "to": 1.07,
+    "capped": false,
+    "evidence": 48
+   }
+  },
+  {
+   "seq": 156,
+   "actor": "pulse_engine",
+   "event_type": "loop_proposal",
+   "detail": {
+    "id": "FL-P04",
+    "param": "industry:Biotech",
+    "from": 1,
+    "to": 1.2,
+    "capped": true,
+    "evidence": 27
+   }
+  },
+  {
+   "seq": 157,
+   "actor": "pulse_engine",
+   "event_type": "loop_proposal",
+   "detail": {
+    "id": "FL-P05",
+    "param": "play:Healthcare|Security-first discovery",
+    "from": 1,
+    "to": 1.14,
+    "capped": false,
+    "evidence": 16
+   }
+  },
+  {
+   "seq": 158,
+   "actor": "pulse_engine",
+   "event_type": "loop_blocked",
+   "detail": {
+    "param": "industry:Insurance",
+    "reason": "Strategic segment: named enterprise insurance accounts keep their priority floor"
+   }
+  },
+  {
+   "seq": 159,
+   "actor": "pulse_engine",
+   "event_type": "loop_needs_more_data",
+   "detail": {
+    "param": "industry:Education",
+    "needed": 14
+   }
+  },
+  {
+   "seq": 160,
+   "actor": "pulse_engine",
+   "event_type": "loop_canary_review",
+   "detail": {
+    "change_id": "C-07",
+    "verdict": "keep",
+    "diff_pts": 13.5
+   }
+  },
+  {
+   "seq": 161,
+   "actor": "pulse_engine",
+   "event_type": "loop_canary_review",
+   "detail": {
+    "change_id": "C-09",
+    "verdict": "roll_back",
+    "diff_pts": -2.4
+   }
+  },
+  {
+   "seq": 162,
+   "actor": "pulse_engine",
    "event_type": "metrics_computed",
    "detail": {
     "north_star": 10.8
    }
   },
   {
-   "seq": 154,
+   "seq": 163,
    "actor": "pulse_engine",
    "event_type": "run_completed",
    "detail": {
-    "run_id": "RUN-2026-12-01-905007ab-9c117e",
+    "run_id": "RUN-2026-12-01-905007ab-4c96b188",
     "signals": 75,
     "stalls": 20,
     "stale_contacts": 1
    }
   }
- ]
+ ],
+ "loop": {
+  "policy": {
+   "version": "v3",
+   "approved_at": "2026-11-05",
+   "rules": {
+    "canary_min_days": 21,
+    "canary_share": 0.5,
+    "damping": 0.25,
+    "max_step": 0.2,
+    "min_evidence": 3,
+    "min_sample": 20,
+    "z": 1.28
+   },
+   "protected": [
+    {
+     "floor": 1,
+     "param": "industry:Insurance",
+     "product": "account_focus",
+     "reason": "Strategic segment: named enterprise insurance accounts keep their priority floor"
+    }
+   ]
+  },
+  "owners": [
+   {
+    "email": "jordan.blake@sellers.example",
+    "id": "R01",
+    "name": "Jordan Blake",
+    "owns": [
+     "account_focus",
+     "bgi",
+     "gtm_orbit"
+    ],
+    "role": "RevOps lead"
+   },
+   {
+    "email": "nora.quinn@sellers.example",
+    "id": "R02",
+    "name": "Nora Quinn",
+    "owns": [
+     "saleslore"
+    ],
+    "role": "Enablement lead"
+   }
+  ],
+  "proposals": [
+   {
+    "id": "FL-P01",
+    "kind": "proposal",
+    "product": "bgi",
+    "product_name": "Buying Group Intelligence",
+    "param": "persona:Logistics|VP of Operations",
+    "label": "VP of Operations in Logistics",
+    "direction": "Promote",
+    "current": 1,
+    "proposed": 1.18,
+    "step_pct": 18,
+    "uncapped_step_pct": 18,
+    "capped": false,
+    "owner_id": "R01",
+    "seller_id": "R01",
+    "account": "VP of Operations in Logistics",
+    "why": "VP of Operations in Logistics: 29.4% positive replies per contact recommended vs 17.1% baseline; overridden 2× \"Already engaged via partner\"",
+    "evidence": {
+     "metric": "positive replies per contact recommended",
+     "of": "contacts recommended",
+     "n": 34,
+     "k": 10,
+     "rate_pct": 29.4,
+     "baseline_pct": 17.1,
+     "interval_pct": [
+      20.5,
+      40.2
+     ],
+     "overrides": [
+      {
+       "reason": "Already engaged via partner",
+       "count": 2
+      }
+     ],
+     "quotes": [
+      {
+       "quote": "I'd also like our VP of Operations to join the next discussion.",
+       "account": "Northwind Logistics",
+       "evidence_id": "EV-REPLY-RP0068",
+       "from": "GTM Pulse signal"
+      },
+      {
+       "quote": "Can we include our VP of Operations? She owns the routing budget.",
+       "account": "Tidewater Logistics",
+       "evidence_id": "EV-REPLY-L0009"
+      },
+      {
+       "quote": "Loop in our VP of Operations before we go further.",
+       "account": "Summit Logistics",
+       "evidence_id": "EV-REPLY-L0010"
+      },
+      {
+       "quote": "Our VP of Operations will want to see this first.",
+       "account": "Ember Logistics",
+       "evidence_id": "EV-REPLY-L0011"
+      }
+     ],
+     "counter_evidence": [],
+     "evidence_ids": [
+      "EV-REPLY-RP0068",
+      "EV-REPLY-L0009",
+      "EV-REPLY-L0010",
+      "EV-REPLY-L0011",
+      "EV-OBS-L00427",
+      "EV-OBS-L00428",
+      "EV-OBS-L00432",
+      "EV-OBS-L00433",
+      "EV-OBS-L00434",
+      "EV-OBS-L00435",
+      "EV-OBS-L00436",
+      "EV-OBS-L00437"
+     ],
+     "evidence_count": 24
+    },
+    "checks": [
+     {
+      "name": "Sample of 20+",
+      "ok": true,
+      "detail": "34 recommendations"
+     },
+     {
+      "name": "3+ evidence IDs",
+      "ok": true,
+      "detail": "24 on file"
+     },
+     {
+      "name": "Interval clears baseline (80% interval)",
+      "ok": true,
+      "detail": "20.5–40.2% vs 17.1%"
+     },
+     {
+      "name": "Step within ±20%",
+      "ok": true,
+      "warn": false,
+      "detail": "+18%"
+     },
+     {
+      "name": "Not a protected segment",
+      "ok": true,
+      "detail": "no floor applies"
+     },
+     {
+      "name": "Holdout evidence excluded",
+      "ok": true,
+      "detail": "24 holdout observations left out"
+     }
+    ],
+    "status": "awaiting_decision",
+    "actions": [
+     {
+      "id": "FL-P01-A1",
+      "kind": "apply_change",
+      "label": "Promote VP of Operations in Logistics: weight 1.00 → 1.18 on a 50% canary",
+      "target": "bgi",
+      "target_name": "Buying Group Intelligence"
+     }
+    ]
+   },
+   {
+    "id": "FL-P02",
+    "kind": "proposal",
+    "product": "bgi",
+    "product_name": "Buying Group Intelligence",
+    "param": "persona:*|Head of Procurement",
+    "label": "Head of Procurement (all industries)",
+    "direction": "Demote",
+    "current": 1,
+    "proposed": 0.8,
+    "step_pct": -20,
+    "uncapped_step_pct": -25,
+    "capped": true,
+    "owner_id": "R01",
+    "seller_id": "R01",
+    "account": "Head of Procurement (all industries)",
+    "why": "Head of Procurement (all industries): 0% positive replies per contact recommended vs 17.1% baseline; overridden 14× \"Wrong persona for this deal\"",
+    "evidence": {
+     "metric": "positive replies per contact recommended",
+     "of": "contacts recommended",
+     "n": 26,
+     "k": 0,
+     "rate_pct": 0,
+     "baseline_pct": 17.1,
+     "interval_pct": [
+      0,
+      5.9
+     ],
+     "overrides": [
+      {
+       "reason": "Wrong persona for this deal",
+       "count": 14
+      }
+     ],
+     "quotes": [],
+     "counter_evidence": [
+      {
+       "quote": "I'll bring in our Head of Procurement.",
+       "account": "Fjord Logistics",
+       "evidence_id": "EV-REPLY-RP0035",
+       "from": "GTM Pulse signal"
+      }
+     ],
+     "evidence_ids": [
+      "EV-OBS-L00461",
+      "EV-OBS-L00462",
+      "EV-OBS-L00463",
+      "EV-OBS-L00464",
+      "EV-OBS-L00465",
+      "EV-OBS-L00466",
+      "EV-OBS-L00467",
+      "EV-OBS-L00468",
+      "EV-OBS-L00469",
+      "EV-OBS-L00470",
+      "EV-OBS-L00471",
+      "EV-OBS-L00472"
+     ],
+     "evidence_count": 16
+    },
+    "checks": [
+     {
+      "name": "Sample of 20+",
+      "ok": true,
+      "detail": "26 recommendations"
+     },
+     {
+      "name": "3+ evidence IDs",
+      "ok": true,
+      "detail": "16 on file"
+     },
+     {
+      "name": "Interval clears baseline (80% interval)",
+      "ok": true,
+      "detail": "0–5.9% vs 17.1%"
+     },
+     {
+      "name": "Step within ±20%",
+      "ok": false,
+      "warn": true,
+      "detail": "capped from -25%"
+     },
+     {
+      "name": "Not a protected segment",
+      "ok": true,
+      "detail": "no floor applies"
+     },
+     {
+      "name": "Holdout evidence excluded",
+      "ok": true,
+      "detail": "24 holdout observations left out"
+     }
+    ],
+    "status": "awaiting_decision",
+    "actions": [
+     {
+      "id": "FL-P02-A1",
+      "kind": "apply_change",
+      "label": "Demote Head of Procurement (all industries): weight 1.00 → 0.80 on a 50% canary",
+      "target": "bgi",
+      "target_name": "Buying Group Intelligence"
+     }
+    ]
+   },
+   {
+    "id": "FL-P03",
+    "kind": "proposal",
+    "product": "account_focus",
+    "product_name": "Account Focus",
+    "param": "industry:Energy",
+    "label": "Energy accounts",
+    "direction": "Promote",
+    "current": 1,
+    "proposed": 1.07,
+    "step_pct": 7,
+    "uncapped_step_pct": 7,
+    "capped": false,
+    "owner_id": "R01",
+    "seller_id": "R01",
+    "account": "Energy accounts",
+    "why": "Energy accounts: 30% positive-reply rate vs 23.2% baseline (n=70)",
+    "evidence": {
+     "metric": "positive-reply rate",
+     "of": "outreach sent",
+     "n": 70,
+     "k": 21,
+     "rate_pct": 30,
+     "baseline_pct": 23.2,
+     "interval_pct": [
+      23.5,
+      37.4
+     ],
+     "overrides": [],
+     "quotes": [
+      {
+       "quote": "Good timing. We are reworking field scheduling this quarter, let's talk.",
+       "account": "Harbor Energy",
+       "evidence_id": "EV-REPLY-L0001"
+      },
+      {
+       "quote": "Send a few times next week, this is on our plan.",
+       "account": "Umber Energy",
+       "evidence_id": "EV-REPLY-L0002"
+      },
+      {
+       "quote": "We have budget for this in Q1 and want to start evaluating now.",
+       "account": "Harbor Energy",
+       "evidence_id": "EV-REPLY-L0003"
+      }
+     ],
+     "counter_evidence": [],
+     "evidence_ids": [
+      "EV-REPLY-L0001",
+      "EV-REPLY-L0002",
+      "EV-REPLY-L0003",
+      "EV-OBS-L00064",
+      "EV-OBS-L00065",
+      "EV-OBS-L00066",
+      "EV-OBS-L00067",
+      "EV-OBS-L00068",
+      "EV-OBS-L00069",
+      "EV-OBS-L00070",
+      "EV-OBS-L00071",
+      "EV-OBS-L00072"
+     ],
+     "evidence_count": 48
+    },
+    "checks": [
+     {
+      "name": "Sample of 20+",
+      "ok": true,
+      "detail": "80 recommendations"
+     },
+     {
+      "name": "3+ evidence IDs",
+      "ok": true,
+      "detail": "48 on file"
+     },
+     {
+      "name": "Interval clears baseline (80% interval)",
+      "ok": true,
+      "detail": "23.5–37.4% vs 23.2%"
+     },
+     {
+      "name": "Step within ±20%",
+      "ok": true,
+      "warn": false,
+      "detail": "+7%"
+     },
+     {
+      "name": "Not a protected segment",
+      "ok": true,
+      "detail": "no floor applies"
+     },
+     {
+      "name": "Holdout evidence excluded",
+      "ok": true,
+      "detail": "24 holdout observations left out"
+     }
+    ],
+    "status": "awaiting_decision",
+    "actions": [
+     {
+      "id": "FL-P03-A1",
+      "kind": "apply_change",
+      "label": "Promote Energy accounts: weight 1.00 → 1.07 on a 50% canary",
+      "target": "account_focus",
+      "target_name": "Account Focus"
+     }
+    ]
+   },
+   {
+    "id": "FL-P04",
+    "kind": "proposal",
+    "product": "account_focus",
+    "product_name": "Account Focus",
+    "param": "industry:Biotech",
+    "label": "Biotech accounts",
+    "direction": "Promote",
+    "current": 1,
+    "proposed": 1.2,
+    "step_pct": 20,
+    "uncapped_step_pct": 26,
+    "capped": true,
+    "owner_id": "R01",
+    "seller_id": "R01",
+    "account": "Biotech accounts",
+    "why": "Biotech accounts: 47.5% positive-reply rate vs 23.2% baseline (n=40)",
+    "evidence": {
+     "metric": "positive-reply rate",
+     "of": "outreach sent",
+     "n": 40,
+     "k": 19,
+     "rate_pct": 47.5,
+     "baseline_pct": 23.2,
+     "interval_pct": [
+      37.7,
+      57.5
+     ],
+     "overrides": [],
+     "quotes": [
+      {
+       "quote": "Our lab ops team asked for exactly this. Can you demo Thursday?",
+       "account": "Fjord Labs",
+       "evidence_id": "EV-REPLY-L0004"
+      },
+      {
+       "quote": "Please send the proposal, we are moving fast on this.",
+       "account": "Fjord Labs",
+       "evidence_id": "EV-REPLY-L0005"
+      },
+      {
+       "quote": "Yes, set up a call with our VP Operations.",
+       "account": "Maple Labs",
+       "evidence_id": "EV-REPLY-L0006"
+      }
+     ],
+     "counter_evidence": [],
+     "evidence_ids": [
+      "EV-REPLY-L0004",
+      "EV-REPLY-L0005",
+      "EV-REPLY-L0006",
+      "EV-OBS-L00324",
+      "EV-OBS-L00325",
+      "EV-OBS-L00326",
+      "EV-OBS-L00327",
+      "EV-OBS-L00328",
+      "EV-OBS-L00329",
+      "EV-OBS-L00330",
+      "EV-OBS-L00331",
+      "EV-OBS-L00332"
+     ],
+     "evidence_count": 27
+    },
+    "checks": [
+     {
+      "name": "Sample of 20+",
+      "ok": true,
+      "detail": "50 recommendations"
+     },
+     {
+      "name": "3+ evidence IDs",
+      "ok": true,
+      "detail": "27 on file"
+     },
+     {
+      "name": "Interval clears baseline (80% interval)",
+      "ok": true,
+      "detail": "37.7–57.5% vs 23.2%"
+     },
+     {
+      "name": "Step within ±20%",
+      "ok": false,
+      "warn": true,
+      "detail": "capped from +26%"
+     },
+     {
+      "name": "Not a protected segment",
+      "ok": true,
+      "detail": "no floor applies"
+     },
+     {
+      "name": "Holdout evidence excluded",
+      "ok": true,
+      "detail": "24 holdout observations left out"
+     }
+    ],
+    "status": "awaiting_decision",
+    "actions": [
+     {
+      "id": "FL-P04-A1",
+      "kind": "apply_change",
+      "label": "Promote Biotech accounts: weight 1.00 → 1.20 on a 50% canary",
+      "target": "account_focus",
+      "target_name": "Account Focus"
+     }
+    ]
+   },
+   {
+    "id": "FL-P05",
+    "kind": "proposal",
+    "product": "saleslore",
+    "product_name": "SalesLore",
+    "param": "play:Healthcare|Security-first discovery",
+    "label": "\"Security-first discovery\" play in Healthcare",
+    "direction": "Promote",
+    "current": 1,
+    "proposed": 1.14,
+    "step_pct": 14,
+    "uncapped_step_pct": 14,
+    "capped": false,
+    "owner_id": "R02",
+    "seller_id": "R02",
+    "account": "\"Security-first discovery\" play in Healthcare",
+    "why": "\"Security-first discovery\" play in Healthcare: 33.3% meeting rate vs 21.4% baseline (n=30)",
+    "evidence": {
+     "metric": "meeting rate",
+     "of": "plays used",
+     "n": 30,
+     "k": 10,
+     "rate_pct": 33.3,
+     "baseline_pct": 21.4,
+     "interval_pct": [
+      23.4,
+      45
+     ],
+     "overrides": [],
+     "quotes": [
+      {
+       "quote": "Starting with the security review saved us weeks, let's book the next step.",
+       "account": "Cedar Health",
+       "evidence_id": "EV-REPLY-L0012"
+      },
+      {
+       "quote": "Our CISO joined because you led with security. Send the follow-up.",
+       "account": "Keystone Health",
+       "evidence_id": "EV-REPLY-L0013"
+      },
+      {
+       "quote": "This is the first vendor that came prepared for our audit questions.",
+       "account": "Keystone Health",
+       "evidence_id": "EV-REPLY-L0014"
+      }
+     ],
+     "counter_evidence": [],
+     "evidence_ids": [
+      "EV-REPLY-L0012",
+      "EV-REPLY-L0013",
+      "EV-REPLY-L0014",
+      "EV-OBS-L00676",
+      "EV-OBS-L00677",
+      "EV-OBS-L00678",
+      "EV-OBS-L00679",
+      "EV-OBS-L00680",
+      "EV-OBS-L00681",
+      "EV-OBS-L00682",
+      "EV-OBS-L00685",
+      "EV-OBS-L00690"
+     ],
+     "evidence_count": 16
+    },
+    "checks": [
+     {
+      "name": "Sample of 20+",
+      "ok": true,
+      "detail": "30 recommendations"
+     },
+     {
+      "name": "3+ evidence IDs",
+      "ok": true,
+      "detail": "16 on file"
+     },
+     {
+      "name": "Interval clears baseline (80% interval)",
+      "ok": true,
+      "detail": "23.4–45% vs 21.4%"
+     },
+     {
+      "name": "Step within ±20%",
+      "ok": true,
+      "warn": false,
+      "detail": "+14%"
+     },
+     {
+      "name": "Not a protected segment",
+      "ok": true,
+      "detail": "no floor applies"
+     },
+     {
+      "name": "Holdout evidence excluded",
+      "ok": true,
+      "detail": "24 holdout observations left out"
+     }
+    ],
+    "status": "awaiting_decision",
+    "actions": [
+     {
+      "id": "FL-P05-A1",
+      "kind": "apply_change",
+      "label": "Promote \"Security-first discovery\" play in Healthcare: weight 1.00 → 1.14 on a 50% canary",
+      "target": "saleslore",
+      "target_name": "SalesLore"
+     }
+    ]
+   }
+  ],
+  "needs_more_data": [
+   {
+    "id": "FL-N-industry:Education",
+    "product": "account_focus",
+    "product_name": "Account Focus",
+    "param": "industry:Education",
+    "label": "Education accounts",
+    "evidence": {
+     "metric": "positive-reply rate",
+     "of": "outreach sent",
+     "n": 5,
+     "k": 2,
+     "rate_pct": 40,
+     "baseline_pct": 23.2,
+     "interval_pct": [
+      18,
+      66.9
+     ],
+     "overrides": []
+    },
+    "needed": 14
+   }
+  ],
+  "blocked": [
+   {
+    "id": "FL-B-industry:Insurance",
+    "product": "account_focus",
+    "product_name": "Account Focus",
+    "param": "industry:Insurance",
+    "label": "Insurance accounts",
+    "reason": "Strategic segment: named enterprise insurance accounts keep their priority floor",
+    "evidence": {
+     "metric": "positive-reply rate",
+     "of": "outreach sent",
+     "n": 40,
+     "k": 2,
+     "rate_pct": 5,
+     "baseline_pct": 23.2,
+     "interval_pct": [
+      2.1,
+      11.4
+     ],
+     "overrides": [],
+     "quotes": [
+      {
+       "quote": "We already use another tool for this.",
+       "account": "Redwood Insurance",
+       "evidence_id": "EV-REPLY-L0007"
+      },
+      {
+       "quote": "Not a priority while we are in renewal.",
+       "account": "Redwood Insurance",
+       "evidence_id": "EV-REPLY-L0008"
+      }
+     ],
+     "counter_evidence": [],
+     "evidence_ids": [
+      "EV-REPLY-L0007",
+      "EV-REPLY-L0008",
+      "EV-OBS-L00377",
+      "EV-OBS-L00381",
+      "EV-OBS-L00383",
+      "EV-OBS-L00387",
+      "EV-OBS-L00388",
+      "EV-OBS-L00389",
+      "EV-OBS-L00390",
+      "EV-OBS-L00391",
+      "EV-OBS-L00396",
+      "EV-OBS-L00398"
+     ],
+     "evidence_count": 18
+    },
+    "checks": [
+     {
+      "name": "Sample of 20+",
+      "ok": true,
+      "detail": "50 recommendations"
+     },
+     {
+      "name": "3+ evidence IDs",
+      "ok": true,
+      "detail": "18 on file"
+     },
+     {
+      "name": "Interval clears baseline (80% interval)",
+      "ok": true,
+      "detail": "2.1–11.4% vs 23.2%"
+     },
+     {
+      "name": "Step within ±20%",
+      "ok": true,
+      "warn": false,
+      "detail": "-20%"
+     },
+     {
+      "name": "Not a protected segment",
+      "ok": false,
+      "detail": "Strategic segment: named enterprise insurance accounts keep their priority floor"
+     },
+     {
+      "name": "Holdout evidence excluded",
+      "ok": true,
+      "detail": "24 holdout observations left out"
+     }
+    ],
+    "would_be": {
+     "from": 1,
+     "to": 0.8
+    }
+   }
+  ],
+  "data_fixes": [
+   {
+    "id": "FL-D01",
+    "kind": "data_fix",
+    "product": "bgi",
+    "product_name": "Buying Group Intelligence",
+    "label": "Stale contacts from Provider B",
+    "owner_id": "R01",
+    "seller_id": "R01",
+    "account": "Contacts from Provider B",
+    "why": "19 of 23 \"Contact left the company\" overrides came from Provider B. This is a data problem, so persona weights are left alone.",
+    "evidence": {
+     "by_source": [
+      {
+       "source": "Provider B",
+       "count": 19
+      },
+      {
+       "source": "Provider A",
+       "count": 4
+      }
+     ],
+     "evidence_ids": [
+      "EV-OBS-L00781",
+      "EV-OBS-L00782",
+      "EV-OBS-L00783",
+      "EV-OBS-L00784",
+      "EV-OBS-L00785",
+      "EV-OBS-L00786",
+      "EV-OBS-L00787",
+      "EV-OBS-L00788"
+     ],
+     "evidence_count": 19
+    },
+    "status": "awaiting_decision",
+    "actions": [
+     {
+      "id": "FL-D01-A1",
+      "kind": "data_fix",
+      "label": "Ask BGI to re-verify contacts sourced from Provider B before they are recommended again",
+      "target": "bgi",
+      "target_name": "Buying Group Intelligence"
+     }
+    ]
+   }
+  ],
+  "canary_reviews": [
+   {
+    "id": "FL-C-C-07",
+    "kind": "canary",
+    "change_id": "C-07",
+    "product": "bgi",
+    "product_name": "Buying Group Intelligence",
+    "param": "persona:Financial services|CFO",
+    "label": "CFO in Financial services",
+    "from": 1,
+    "to": 1.15,
+    "approved_at": "2026-11-03",
+    "days_live": 28,
+    "owner_id": "R01",
+    "seller_id": "R01",
+    "account": "C-07 · CFO in Financial services",
+    "treated": {
+     "n": 62,
+     "rate_pct": 29
+    },
+    "control": {
+     "n": 58,
+     "rate_pct": 15.5
+    },
+    "diff_pts": 13.5,
+    "interval_pts": [
+     4,
+     23.1
+    ],
+    "verdict": "keep",
+    "why": "Treated beat control by 13.5 points (80% interval 4 to 23.1).",
+    "evidence": {
+     "evidence_ids": [
+      "EV-CAN-K00001",
+      "EV-CAN-K00002",
+      "EV-CAN-K00003",
+      "EV-CAN-K00004",
+      "EV-CAN-K00005",
+      "EV-CAN-K00006"
+     ],
+     "evidence_count": 120
+    },
+    "status": "awaiting_decision",
+    "actions": [
+     {
+      "id": "FL-C-C-07-A1",
+      "kind": "keep_change",
+      "label": "Keep C-07: make CFO in Financial services = 1.15 the default for everyone",
+      "target": "bgi",
+      "target_name": "Buying Group Intelligence"
+     }
+    ]
+   },
+   {
+    "id": "FL-C-C-09",
+    "kind": "canary",
+    "change_id": "C-09",
+    "product": "gtm_orbit",
+    "product_name": "GTM Orbit",
+    "param": "cadence:follow_up_days",
+    "label": "Follow-up cadence (days)",
+    "from": 3,
+    "to": 2,
+    "approved_at": "2026-11-05",
+    "days_live": 26,
+    "owner_id": "R01",
+    "seller_id": "R01",
+    "account": "C-09 · Follow-up cadence (days)",
+    "treated": {
+     "n": 70,
+     "rate_pct": 14.3
+    },
+    "control": {
+     "n": 66,
+     "rate_pct": 16.7
+    },
+    "diff_pts": -2.4,
+    "interval_pts": [
+     -10.3,
+     5.6
+    ],
+    "verdict": "roll_back",
+    "why": "No lift: treated 14.3% vs control 16.7% (80% interval -10.3 to 5.6 points).",
+    "evidence": {
+     "evidence_ids": [
+      "EV-CAN-K00121",
+      "EV-CAN-K00122",
+      "EV-CAN-K00123",
+      "EV-CAN-K00124",
+      "EV-CAN-K00125",
+      "EV-CAN-K00126"
+     ],
+     "evidence_count": 136
+    },
+    "status": "awaiting_decision",
+    "actions": [
+     {
+      "id": "FL-C-C-09-A1",
+      "kind": "roll_back",
+      "label": "Roll back C-09: restore Follow-up cadence (days) to 3",
+      "target": "gtm_orbit",
+      "target_name": "GTM Orbit"
+     }
+    ]
+   }
+  ],
+  "steady": [
+   {
+    "product": "bgi",
+    "param": "persona:*|VP Sales",
+    "label": "VP Sales (all industries)",
+    "evidence": {
+     "metric": "positive replies per contact recommended",
+     "of": "contacts recommended",
+     "n": 70,
+     "k": 12,
+     "rate_pct": 17.1,
+     "baseline_pct": 17.1,
+     "interval_pct": [
+      12.1,
+      23.6
+     ],
+     "overrides": [
+      {
+       "reason": "Wrong persona for this deal",
+       "count": 3
+      }
+     ]
+    }
+   },
+   {
+    "product": "bgi",
+    "param": "persona:*|Director of RevOps",
+    "label": "Director of RevOps (all industries)",
+    "evidence": {
+     "metric": "positive replies per contact recommended",
+     "of": "contacts recommended",
+     "n": 66,
+     "k": 11,
+     "rate_pct": 16.7,
+     "baseline_pct": 17.1,
+     "interval_pct": [
+      11.6,
+      23.3
+     ],
+     "overrides": [
+      {
+       "reason": "Wrong persona for this deal",
+       "count": 2
+      }
+     ]
+    }
+   },
+   {
+    "product": "bgi",
+    "param": "persona:Financial services|CFO",
+    "label": "CFO in Financial services",
+    "evidence": {
+     "metric": "positive replies per contact recommended",
+     "of": "contacts recommended",
+     "n": 50,
+     "k": 9,
+     "rate_pct": 18,
+     "baseline_pct": 17.1,
+     "interval_pct": [
+      12.1,
+      25.9
+     ],
+     "overrides": []
+    }
+   },
+   {
+    "product": "account_focus",
+    "param": "industry:Logistics",
+    "label": "Logistics accounts",
+    "evidence": {
+     "metric": "positive-reply rate",
+     "of": "outreach sent",
+     "n": 50,
+     "k": 10,
+     "rate_pct": 20,
+     "baseline_pct": 23.2,
+     "interval_pct": [
+      13.8,
+      28.1
+     ],
+     "overrides": []
+    }
+   },
+   {
+    "product": "account_focus",
+    "param": "industry:Healthcare",
+    "label": "Healthcare accounts",
+    "evidence": {
+     "metric": "positive-reply rate",
+     "of": "outreach sent",
+     "n": 50,
+     "k": 9,
+     "rate_pct": 18,
+     "baseline_pct": 23.2,
+     "interval_pct": [
+      12.1,
+      25.9
+     ],
+     "overrides": []
+    }
+   },
+   {
+    "product": "account_focus",
+    "param": "industry:Retail",
+    "label": "Retail accounts",
+    "evidence": {
+     "metric": "positive-reply rate",
+     "of": "outreach sent",
+     "n": 48,
+     "k": 9,
+     "rate_pct": 18.8,
+     "baseline_pct": 23.2,
+     "interval_pct": [
+      12.6,
+      26.9
+     ],
+     "overrides": []
+    }
+   },
+   {
+    "product": "account_focus",
+    "param": "industry:Financial services",
+    "label": "Financial services accounts",
+    "evidence": {
+     "metric": "positive-reply rate",
+     "of": "outreach sent",
+     "n": 50,
+     "k": 10,
+     "rate_pct": 20,
+     "baseline_pct": 23.2,
+     "interval_pct": [
+      13.8,
+      28.1
+     ],
+     "overrides": []
+    }
+   },
+   {
+    "product": "saleslore",
+    "param": "play:Healthcare|ROI calculator",
+    "label": "\"ROI calculator\" play in Healthcare",
+    "evidence": {
+     "metric": "meeting rate",
+     "of": "plays used",
+     "n": 28,
+     "k": 4,
+     "rate_pct": 14.3,
+     "baseline_pct": 21.4,
+     "interval_pct": [
+      7.8,
+      24.7
+     ],
+     "overrides": []
+    }
+   },
+   {
+    "product": "saleslore",
+    "param": "play:Healthcare|Executive briefing",
+    "label": "\"Executive briefing\" play in Healthcare",
+    "evidence": {
+     "metric": "meeting rate",
+     "of": "plays used",
+     "n": 26,
+     "k": 4,
+     "rate_pct": 15.4,
+     "baseline_pct": 21.4,
+     "interval_pct": [
+      8.4,
+      26.5
+     ],
+     "overrides": []
+    }
+   }
+  ],
+  "excluded_holdout": 24,
+  "metrics": {
+   "north_star": {
+    "name": "Lift from approved changes",
+    "value_pts": 5.6,
+    "definition": "Average treated minus control positive-reply rate, for canaries live 21+ days"
+   },
+   "proposals": 5,
+   "needs_more_data": 1,
+   "blocked": 1,
+   "data_fixes": 1,
+   "canaries_reviewed": 2,
+   "keep": 1,
+   "roll_back": 1,
+   "proposals_without_3_evidence": 0
+  }
+ }
 }

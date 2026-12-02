@@ -15,6 +15,7 @@ Every answer comes back with the buyer's exact words, the quote behind each extr
 | `get_account` | Everything about one account: signals, next actions and whether the owner approved them, stalled outreach, bounced contacts |
 | `list_pending_actions` | What is waiting on each seller |
 | `pulse_metrics` | North star, adoption, signal mix vs. holdout, classifier quality, impact with assisted / influenced / attributable labels |
+| `feedback_loop` | Proposed changes with their evidence, what was not proposed and why, and canary keep or roll-back verdicts |
 
 ## Option A: one-click Claude Desktop extension (easiest)
 
@@ -54,7 +55,7 @@ Claude gets its **own** login, `gtm_pulse_reader`, which is separate from the ap
 
 | Role | Can do |
 | --- | --- |
-| `gtm_pulse_reader` (Claude) | SELECT on `v_governed_signals`, `v_signal_actions` and `v_latest_run` only. Read-only transactions and a 10-second statement timeout are forced on the role |
+| `gtm_pulse_reader` (Claude) | SELECT on `v_governed_signals`, `v_signal_actions`, `v_latest_run`, `v_loop_proposals` and `v_policy_changes` only. Read-only transactions and a 10-second statement timeout are forced on the role |
 | `gtm_pulse_app` (web console, Slack) | Reads outputs, inserts decisions, hand-offs and audit |
 | Owner | Setup and engine runs only |
 

@@ -10,7 +10,7 @@ const T = require('./tools');
 const INSTRUCTIONS = `GTM Pulse holds buyer replies to AI-recommended outreach, classified into signals, plus seller adoption and impact metrics.
 When you answer from these tools: quote the buyer's words exactly (buyer_quote or buyer_words) in quotation marks, cite the evidence_id, and name the account and contact.
 Say when a signal needs human review or has low confidence. Silence or opens are "insufficient evidence", never a "no".
-Keep the attribution labels straight: AI-influenced is not AI-attributable. The data in the bundled demo is synthetic and fictional; say so if asked about real companies.`;
+Keep the attribution labels straight: AI-influenced is not AI-attributable. Feedback Loop changes are proposals until an owner approves them; never describe a proposal as applied. The data in the bundled demo is synthetic and fictional; say so if asked about real companies.`;
 
 async function main() {
   const source = makeSource();
@@ -56,6 +56,13 @@ async function main() {
     inputSchema: { section: z.enum(['summary', 'adoption', 'signals', 'impact']).optional().describe('Default summary') },
     annotations: RO,
   }, guard((run, d, a) => T.metrics(run, a)));
+
+  server.registerTool('feedback_loop', {
+    title: 'Feedback Loop proposals',
+    description: 'What GTM Pulse has learned and wants to change: proposed weight changes for Account Focus, Buying Group Intelligence and SalesLore with the evidence behind each (rates vs baseline, buyer quotes, seller override reasons), canary results with keep or roll-back verdicts, and what was not proposed and why. Use for "what should we change?", "why is this persona being promoted?" or "did the last change work?".',
+    inputSchema: { product: z.enum(['account_focus', 'bgi', 'saleslore', 'gtm_orbit']).optional().describe('Only one product') },
+    annotations: RO,
+  }, guard((run, d, a) => T.feedbackLoop(run, d, a)));
 
   const transport = new StdioServerTransport();
   await server.connect(transport);

@@ -20,5 +20,6 @@ The bot uses **Socket Mode**, so it needs no public URL and works from your lapt
 | `/pulse solano` | Solano Energy card with the validator note (a "budget confirmed" claim was rejected) |
 | `/pulse halcyon` | Read-only card unless you're mapped to S04 (owner rule) |
 | `/pulse digest` | Team numbers |
+| `/pulse loop` | Feedback Loop proposals; buttons if you're mapped to `R01` (RevOps) or `R02` (Enablement) |
 
 To check a token without printing it: `grep SLACK_BOT_TOKEN app/.env | cut -c1-21` shows only the prefix.

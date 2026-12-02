@@ -16,7 +16,10 @@ async function connect(env = {}) {
 
 async function exercise(call, client, expectSource) {
   const tools = (await client.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(tools, ['get_account', 'list_pending_actions', 'pulse_metrics', 'search_signals']);
+  assert.deepEqual(tools, ['feedback_loop', 'get_account', 'list_pending_actions', 'pulse_metrics', 'search_signals']);
+  const fl = await call('feedback_loop', {});
+  assert.equal(fl.proposals[0].change, 'Promote VP of Operations in Logistics: 1.00 -> 1.18'); assert.ok(fl.proposals[0].buyer_quotes.some((q) => q.evidence_id === 'EV-REPLY-RP0068'));
+  assert.deepEqual(fl.canary_reviews.map((c) => c.verdict), ['keep', 'roll_back']);
   const r = await call('search_signals', { query: 'budget opens next quarter' });
   assert.match(r.data_source, expectSource);
   assert.equal(r.signals[0].account, 'Northwind Logistics');

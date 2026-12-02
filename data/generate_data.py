@@ -369,6 +369,143 @@ def add_reply(rec, day, contact, acct, weights, replies, outcomes, events, ev, s
                              "ts": ts(od2, 17, 30), "amount_usd": amt, "evidence_id": f"EV-CRM-{oid2}"})
 
 
+# ---------------------------------------------------------------- Feedback Loop data (separate random stream,
+# so the GTM Pulse data above stays byte-identical)
+RNG2 = random.Random(20261202)
+OWNERS = [
+    {"id": "R01", "name": "Jordan Blake", "role": "RevOps lead", "owns": ["account_focus", "bgi", "gtm_orbit"], "email": "jordan.blake@sellers.example"},
+    {"id": "R02", "name": "Nora Quinn", "role": "Enablement lead", "owns": ["saleslore"], "email": "nora.quinn@sellers.example"},
+]
+LOOP_POLICY = {
+    "version": "v3", "approved_at": "2026-11-05",
+    "weights": {
+        "account_focus": {"industry:Logistics": 1.0, "industry:Energy": 1.0, "industry:Healthcare": 1.0, "industry:Retail": 1.0,
+                           "industry:Financial services": 1.0, "industry:Biotech": 1.0, "industry:Insurance": 1.0, "industry:Education": 1.0},
+        "bgi": {"persona:Logistics|VP of Operations": 1.0, "persona:*|Head of Procurement": 1.0, "persona:*|VP Sales": 1.0,
+                "persona:*|Director of RevOps": 1.0, "persona:Financial services|CFO": 1.15},
+        "saleslore": {"play:Healthcare|Security-first discovery": 1.0, "play:Healthcare|ROI calculator": 1.0, "play:Healthcare|Executive briefing": 1.0},
+        "gtm_orbit": {"cadence:follow_up_days": 2},
+    },
+    "protected": [{"param": "industry:Insurance", "product": "account_focus", "floor": 1.0,
+                   "reason": "Strategic segment: named enterprise insurance accounts keep their priority floor"}],
+    "rules": {"max_step": 0.20, "damping": 0.25, "min_sample": 20, "min_evidence": 3, "z": 1.28, "canary_share": 0.5, "canary_min_days": 21},
+}
+LOOP_SCEN = [
+    # product, param, presented, acted (sent / used), positives, overrides {reason: n}, metric basis
+    ("account_focus", "industry:Logistics", 60, 50, 10, {}),
+    ("account_focus", "industry:Energy", 80, 70, 21, {}),
+    ("account_focus", "industry:Healthcare", 60, 50, 9, {}),
+    ("account_focus", "industry:Retail", 60, 48, 9, {}),
+    ("account_focus", "industry:Financial services", 60, 50, 10, {}),
+    ("account_focus", "industry:Biotech", 50, 40, 19, {}),
+    ("account_focus", "industry:Insurance", 50, 40, 2, {}),
+    ("account_focus", "industry:Education", 6, 5, 2, {}),
+    ("bgi", "persona:Logistics|VP of Operations", 34, 30, 10, {"Already engaged via partner": 2}),
+    ("bgi", "persona:*|Head of Procurement", 26, 10, 0, {"Wrong persona for this deal": 14}),
+    ("bgi", "persona:*|VP Sales", 70, 60, 12, {"Wrong persona for this deal": 3}),
+    ("bgi", "persona:*|Director of RevOps", 66, 56, 11, {"Wrong persona for this deal": 2}),
+    ("bgi", "persona:Financial services|CFO", 50, 44, 9, {}),
+    ("saleslore", "play:Healthcare|Security-first discovery", 30, 30, 10, {}),
+    ("saleslore", "play:Healthcare|ROI calculator", 28, 28, 4, {}),
+    ("saleslore", "play:Healthcare|Executive briefing", 26, 26, 4, {}),
+]
+LOOP_QUOTES = {
+    "persona:Logistics|VP of Operations": ["Can we include our VP of Operations? She owns the routing budget.",
+                                           "Loop in our VP of Operations before we go further.",
+                                           "Our VP of Operations will want to see this first."],
+    "industry:Energy": ["Good timing. We are reworking field scheduling this quarter, let's talk.",
+                        "Send a few times next week, this is on our plan.",
+                        "We have budget for this in Q1 and want to start evaluating now."],
+    "industry:Biotech": ["Our lab ops team asked for exactly this. Can you demo Thursday?",
+                         "Please send the proposal, we are moving fast on this.",
+                         "Yes, set up a call with our VP Operations."],
+    "play:Healthcare|Security-first discovery": ["Starting with the security review saved us weeks, let's book the next step.",
+                                                  "Our CISO joined because you led with security. Send the follow-up.",
+                                                  "This is the first vendor that came prepared for our audit questions."],
+    "industry:Insurance": ["We already use another tool for this.", "Not a priority while we are in renewal."],
+}
+INDUSTRY_OF = {"Logistics": "Logistics", "Energy": "Energy", "Healthcare": "Healthcare", "Retail": "Retail",
+               "Financial services": "Financial services", "Biotech": "Biotech", "Insurance": "Insurance", "Education": "Education"}
+
+
+def build_loop(data):
+    accts = data["accounts"]
+    by_ind = {}
+    for a in accts:
+        if not a["hero"]:  # keep the 10 GTM Pulse hero stories separate from the learning history
+            by_ind.setdefault(a["industry"], []).append(a)
+    accts = [a for a in accts if not a["hero"]]
+    rows = []
+    n = 0
+    q_n = 0
+
+    def pick_acct(param):
+        ind = param.split(":", 1)[1].split("|")[0]
+        pool = by_ind.get(INDUSTRY_OF.get(ind, ""), []) or accts
+        return RNG2.choice(pool)
+
+    for product, param, presented, acted, pos, overrides in LOOP_SCEN:
+        quotes = list(LOOP_QUOTES.get(param, []))
+        idx = list(range(presented))
+        RNG2.shuffle(idx)
+        over_list = [r for r, c in overrides.items() for _ in range(c)]
+        # first len(over_list) shuffled rows are overrides, next `acted` rows acted, of which `pos` positive
+        for j, i in enumerate(idx):
+            n += 1
+            a = pick_acct(param)
+            day = START + timedelta(days=RNG2.randint(0, 48))
+            row = {"id": f"L{n:05d}", "product": product, "param": param, "cohort": "pulse", "account": a["name"],
+                   "ts": ts(day, 10, 0), "presented": True, "overridden": None, "acted": False, "outcome": "none",
+                   "evidence_id": f"EV-OBS-L{n:05d}", "quote": None}
+            if j < len(over_list):
+                row["overridden"] = over_list[j]
+            elif j < len(over_list) + acted:
+                row["acted"] = True
+                if j < len(over_list) + pos:
+                    row["outcome"] = "meeting" if product == "saleslore" else "positive"
+                    if quotes:
+                        q_n += 1
+                        row["quote"] = quotes.pop(0)
+                        row["evidence_id"] = f"EV-REPLY-L{q_n:04d}"
+                else:
+                    row["outcome"] = "negative" if RNG2.random() < 0.4 else "none"
+            rows.append(row)
+    # holdout rows (shadow mode): excluded from learning, counted for transparency
+    for _ in range(24):
+        n += 1
+        a = RNG2.choice(by_ind.get("Energy", accts))
+        rows.append({"id": f"L{n:05d}", "product": "account_focus", "param": "industry:Energy", "cohort": "holdout", "account": a["name"],
+                     "ts": ts(START + timedelta(days=RNG2.randint(0, 48)), 10, 0), "presented": False, "overridden": None,
+                     "acted": True, "outcome": "positive" if RNG2.random() < 0.08 else "none", "evidence_id": f"EV-OBS-L{n:05d}", "quote": None})
+    # stale-contact overrides by data provider: a data problem, not a persona problem
+    for src, cnt in (("Provider B", 19), ("Provider A", 4)):
+        for _ in range(cnt):
+            n += 1
+            a = RNG2.choice(accts)
+            rows.append({"id": f"L{n:05d}", "product": "bgi", "param": f"contact_source:{src}", "cohort": "pulse", "account": a["name"],
+                         "ts": ts(START + timedelta(days=RNG2.randint(0, 48)), 10, 0), "presented": True,
+                         "overridden": "Contact left the company", "acted": False, "outcome": "none", "evidence_id": f"EV-OBS-L{n:05d}", "quote": None})
+    changes = [
+        {"id": "C-07", "product": "bgi", "param": "persona:Financial services|CFO", "from": 1.0, "to": 1.15, "approved_by": "R01",
+         "approved_at": "2026-11-03", "status": "canary", "reason": "CFO contacts in financial services replied with buying intent above baseline"},
+        {"id": "C-09", "product": "gtm_orbit", "param": "cadence:follow_up_days", "from": 3, "to": 2, "approved_by": "R01",
+         "approved_at": "2026-11-05", "status": "canary", "reason": "Faster follow-up after a positive open"},
+    ]
+    canary = []
+    k = 0
+    for cid, arm, cnt, p in (("C-07", "treated", 62, 18), ("C-07", "control", 58, 9), ("C-09", "treated", 70, 10), ("C-09", "control", 66, 11)):
+        flags = [True] * p + [False] * (cnt - p)
+        RNG2.shuffle(flags)
+        for f in flags:
+            k += 1
+            canary.append({"id": f"K{k:05d}", "change_id": cid, "arm": arm, "positive": f, "evidence_id": f"EV-CAN-K{k:05d}"})
+    data["owners"] = OWNERS
+    data["config"]["loop_policy"] = LOOP_POLICY
+    data["loop_observations"] = rows
+    data["loop_changes"] = changes
+    data["canary_observations"] = canary
+
+
 # ---------------------------------------------------------------- writers
 def sql_literal(s):
     return "$seed$" + s + "$seed$"
@@ -381,7 +518,9 @@ def write_sql(data):
     for k, v in data["config"].items():
         lines.append(f"INSERT INTO config (key, value) VALUES ('{k}', {sql_literal(json.dumps(v, sort_keys=True))}::jsonb);")
     kinds = [("product", "products"), ("seller", "sellers"), ("account", "accounts"), ("contact", "contacts"),
-             ("recommendation", "recommendations"), ("event", "events"), ("reply", "replies"), ("outcome", "outcomes")]
+             ("recommendation", "recommendations"), ("event", "events"), ("reply", "replies"), ("outcome", "outcomes"),
+             ("owner", "owners"), ("loop_observation", "loop_observations"), ("loop_change", "loop_changes"),
+             ("canary_observation", "canary_observations")]
     for kind, key in kinds:
         rows = data[key]
         for i in range(0, len(rows), 200):
@@ -421,7 +560,9 @@ def write_apex(data):
 def write_checks(data):
     counts = {"product": len(data["products"]), "seller": len(data["sellers"]), "account": len(data["accounts"]),
               "contact": len(data["contacts"]), "recommendation": len(data["recommendations"]), "event": len(data["events"]),
-              "reply": len(data["replies"]), "outcome": len(data["outcomes"])}
+              "reply": len(data["replies"]), "outcome": len(data["outcomes"]), "owner": len(data["owners"]),
+              "loop_observation": len(data["loop_observations"]), "loop_change": len(data["loop_changes"]),
+              "canary_observation": len(data["canary_observations"])}
     rows = ",\n  ".join(f"('{k}', {v})" for k, v in counts.items())
     sql = f"""-- GENERATED by data/generate_data.py. Expected numbers for the seeded demo; every row should say ok.
 SET search_path TO gtm_pulse;
@@ -451,6 +592,7 @@ def write_sync_sample(data):
 
 def main():
     data = build()
+    build_loop(data)
     write_checks(data)
     write_sync_sample(data)
     (ROOT / "data" / "seed.json").write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -458,7 +600,8 @@ def main():
     write_apex(data)
     print(f"seed.json: {len(data['accounts'])} accounts, {len(data['contacts'])} contacts, "
           f"{len(data['recommendations'])} recommendations, {len(data['events'])} events, "
-          f"{len(data['replies'])} replies, {len(data['outcomes'])} outcomes")
+          f"{len(data['replies'])} replies, {len(data['outcomes'])} outcomes; loop: {len(data['loop_observations'])} observations, "
+          f"{len(data['loop_changes'])} live changes, {len(data['canary_observations'])} canary observations")
 
 
 if __name__ == "__main__":

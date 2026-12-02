@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "gtm-pulse",
   "display_name": "GTM Pulse",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Ask Claude about buyer signals and seller adoption. Every answer carries the buyer's own words and an evidence ID.",
   "long_description": "GTM Pulse traces each AI recommendation from an AI GTM toolkit (Account Focus, Buying Group Intelligence, GTM Orbit, SalesLore) to what the seller did and what the buyer said back. This read-only extension lets Claude search buyer replies by meaning (\"which accounts said budget opens next quarter?\"), look up an account, list what is waiting on sellers and read adoption and impact metrics. It works immediately on a bundled synthetic demo run (all companies and people are fictional). To use your own data, give it the connection string for the read-only gtm_pulse_reader Postgres login. It cannot approve, edit or send anything.",
   "author": { "name": "Hitha Kishore", "url": "https://github.com/hithakishore-all" },
@@ -23,7 +23,8 @@
     { "name": "search_signals", "description": "Find buyer replies by what they said, signal class, field or account, with quotes and evidence IDs" },
     { "name": "get_account", "description": "Every signal, next action and decision for one account" },
     { "name": "list_pending_actions", "description": "What is waiting on each seller's decision" },
-    { "name": "pulse_metrics", "description": "North star, adoption, signal mix and attributable impact" }
+    { "name": "pulse_metrics", "description": "North star, adoption, signal mix and attributable impact" },
+    { "name": "feedback_loop", "description": "Proposed changes with their evidence, and canary keep or roll-back verdicts" }
   ],
   "keywords": ["gtm", "sales", "buyer signals", "adoption", "revenue intelligence", "postgres"],
   "license": "Apache-2.0",

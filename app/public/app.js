@@ -155,7 +155,7 @@
         <div class="row"><button class="btn go" data-do="approved" ${dis}>Approve</button><button class="btn" data-do="edit" ${dis}>Edit</button><button class="btn" data-do="dismiss" ${dis}>Dismiss</button></div>
         <div class="row editor" hidden><input type="text" aria-label="Edit action" value="${esc(a.label)}" style="flex:1 1 260px"><button class="btn go" data-do="edited">Save and approve</button></div>
         <div class="row dismisser" hidden><select aria-label="Reason">${window.PulseDecisions.DISMISS_REASONS.map((r) => `<option>${esc(r)}</option>`).join('')}</select><button class="btn" data-do="dismissed">Confirm dismiss</button></div></div>`;
-    }).join('') + (canAct ? '' : `<div class="owner">Only the account owner, ${esc(sellerName(owner))}, can approve these. Switch “Viewing as” to act.</div>`);
+    }).join('') + (canAct ? '' : `<div class="owner">Only ${String(it.o.id || '').startsWith('FL-') ? 'the owner of these settings' : 'the account owner'}, ${esc(sellerName(owner))}, can approve ${acts.length > 1 ? 'these' : 'this'}. Switch “Viewing as” to act.</div>`);
   }
 
   function renderDetail() {
@@ -200,20 +200,23 @@
   }
 
   $('#list').addEventListener('click', (e) => { const b = e.target.closest('.item'); if (!b) return; sel = b.dataset.id; renderList(); renderDetail(); if (innerWidth < 900) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-  $('#detail').addEventListener('click', async (e) => {
+  async function onDecide(e) {
     const b = e.target.closest('button[data-do]'); if (!b || b.disabled) return;
     const box = b.closest('.act'); const actionId = box.dataset.action; const what = b.dataset.do;
+    const itemId = (b.closest('[data-item]') || {}).dataset ? b.closest('[data-item]').dataset.item : sel;
     if (what === 'edit') { box.querySelector('.editor').hidden = false; box.querySelector('.dismisser').hidden = true; box.querySelector('.editor input').focus(); return; }
     if (what === 'dismiss') { box.querySelector('.dismisser').hidden = false; box.querySelector('.editor').hidden = true; return; }
-    const body = { item_id: sel, action_id: actionId, decision: what, actor_id: viewAs };
+    const body = { item_id: itemId, action_id: actionId, decision: what, actor_id: viewAs };
     if (what === 'edited') body.edited_label = box.querySelector('.editor input').value;
     if (what === 'dismissed') body.reason = box.querySelector('.dismisser select').value;
     b.disabled = true;
     const r = await api.decide(body);
     if (!r.ok) { toast(r.error); b.disabled = false; return; }
-    toast(r.handoff ? `${r.decision.decision === 'edited' ? 'Edited and approved' : 'Approved'}. Hand-off ${r.handoff.handoff_id} sent to ${r.handoff.target_name || r.handoff.target_product}.` : r.duplicate ? 'Already decided. Nothing changed.' : `Recorded: ${r.decision.decision}.`);
-    renderList(); renderDetail(); renderHow();
-  });
+    toast(r.handoff ? `${r.decision.decision === 'edited' ? 'Edited and approved' : 'Approved'}. Hand-off ${r.handoff.handoff_id} sent to ${r.handoff.target_name || r.handoff.target_product}${r.handoff.payload && r.handoff.payload.canary ? ' as a 50% canary' : ''}.` : r.duplicate ? 'Already decided. Nothing changed.' : `Recorded: ${r.decision.decision}.`);
+    renderList(); renderDetail(); renderHow(); renderLoop();
+  }
+  $('#detail').addEventListener('click', onDecide);
+  $('#loop').addEventListener('click', onDecide);
 
   // ------------------------------------------------------------ adoption
   function renderAdoption() {
@@ -292,26 +295,76 @@
       <div><h3>Audit trail, latest first</h3><div class="audit"><table><tbody>${recent.map((a) => `<tr><td class="n">${a.seq}</td><td>${esc(a.event_type)}</td><td>${esc(a.actor)}</td><td>${esc(JSON.stringify(a.detail)).slice(0, 160)}</td></tr>`).join('')}</tbody></table></div></div></div>`;
   }
 
+
+  // ------------------------------------------------------------ feedback loop
+  const PCOLOR = { account_focus: 'var(--c-future)', bgi: 'var(--c-conditional)', saleslore: 'var(--c-feedback)', gtm_orbit: 'var(--c-high)' };
+  function wbar(lbl, v, max, color) { return `<div class="wbar"><span>${esc(lbl)}</span><div class="t2"><i style="width:${Math.min(100, (v / max) * 100)}%;background:${color}"></i></div><span class="n">${v.toFixed(2)}</span></div>`; }
+  function quoteHtml(q, counter) { return `<div class="quote ${counter ? 'counter' : ''}">“${esc(q.quote)}”<small>${esc(q.account)} · ${esc(q.evidence_id)}${q.from ? ' · ' + esc(q.from) : ''}</small></div>`; }
+  function renderLoop() {
+    const el = $('#loop'); const L = S.loop;
+    if (!L) { el.innerHTML = '<div class="empty">Feedback Loop data is not in this run.</div>'; return; }
+    const m = L.metrics;
+    const card = (p) => {
+      const ev = p.evidence; const c = PCOLOR[p.product];
+      return `<article class="lcard" data-item="${esc(p.id)}"><div class="lhead"><div><span class="chip" style="color:#fff;background:${c}">${esc(p.product_name)}</span> <span class="chip">${esc(p.direction)}</span>${p.capped ? ' <span class="chip" style="background:color-mix(in srgb,var(--warn) 25%,transparent)">capped</span>' : ''}<h3 style="margin-top:8px">${esc(p.label)}</h3></div>
+        <div class="wt">${p.current.toFixed(2)} → ${p.proposed.toFixed(2)}<small>${p.step_pct > 0 ? '+' : ''}${p.step_pct}%${p.capped ? ` (uncapped ${p.uncapped_step_pct > 0 ? '+' : ''}${p.uncapped_step_pct}%)` : ''}</small></div></div>
+        ${wbar('Now', p.current, 1.4, 'var(--muted)')}${wbar('Proposed', p.proposed, 1.4, c)}
+        <p class="note" style="margin:0">${esc(ev.rate_pct)}% ${esc(ev.metric)} (${ev.k} of ${ev.n} ${esc(ev.of)}) vs ${esc(ev.baseline_pct)}% baseline · 80% interval ${ev.interval_pct[0]}–${ev.interval_pct[1]}%</p>
+        ${ev.overrides && ev.overrides.length ? `<p class="note" style="margin:0">Seller overrides: ${ev.overrides.map((o) => `${o.count}× “${esc(o.reason)}”`).join(', ')}</p>` : ''}
+        ${(ev.quotes || []).slice(0, 2).map((q) => quoteHtml(q)).join('')}
+        ${(ev.counter_evidence || []).length ? `<p class="note" style="margin:0">Counter-evidence, shown so the owner can weigh it:</p>${ev.counter_evidence.slice(0, 1).map((q) => quoteHtml(q, true)).join('')}` : ''}
+        <ul class="checks">${p.checks.map((k) => `<li class="${k.warn ? 'warn' : k.ok ? '' : 'no'}">${esc(k.name)}: ${esc(k.detail)}</li>`).join('')}</ul>
+        <p class="note" style="margin:0">${ev.evidence_count} evidence IDs, e.g. ${ev.evidence_ids.slice(0, 3).map(esc).join(', ')}</p>
+        <div class="actions" style="margin-top:0">${actionRows({ o: p }, p.actions)}</div></article>`;
+    };
+    const canary = (c) => {
+      const max = Math.max(c.treated.rate_pct, c.control.rate_pct, 1) * 1.2;
+      return `<article class="lcard ${c.verdict === 'keep' ? 'kept' : c.verdict === 'roll_back' ? 'back' : ''}" data-item="${esc(c.id)}"><div class="lhead"><div><span class="chip" style="color:#fff;background:${PCOLOR[c.product]}">${esc(c.product_name)}</span> <span class="chip">${esc(c.change_id)} · live ${c.days_live} days</span><h3 style="margin-top:8px">${esc(c.label)}: ${esc(c.from)} → ${esc(c.to)}</h3></div>
+        <span class="chip solid" style="background:${c.verdict === 'keep' ? 'var(--ok)' : c.verdict === 'roll_back' ? 'var(--c-negative)' : 'var(--muted)'}">${c.verdict === 'keep' ? 'Keep' : c.verdict === 'roll_back' ? 'Roll back' : 'Waiting'}</span></div>
+        <div class="wbar"><span>Treated</span><div class="t2"><i style="width:${(c.treated.rate_pct / max) * 100}%;background:var(--accent)"></i></div><span class="n">${c.treated.rate_pct}%</span></div>
+        <div class="wbar"><span>Control</span><div class="t2"><i style="width:${(c.control.rate_pct / max) * 100}%;background:var(--muted)"></i></div><span class="n">${c.control.rate_pct}%</span></div>
+        <p class="note" style="margin:0">${esc(c.why)} Treated n=${c.treated.n}, control n=${c.control.n}.</p>
+        <div class="actions" style="margin-top:0">${actionRows({ o: c }, c.actions)}</div></article>`;
+    };
+    const fix = (d) => `<article class="lcard" data-item="${esc(d.id)}"><div class="lhead"><div><span class="chip" style="color:#fff;background:${PCOLOR[d.product]}">${esc(d.product_name)}</span> <span class="chip">Data fix, not a weight change</span><h3 style="margin-top:8px">${esc(d.label)}</h3></div></div>
+        <p class="note" style="margin:0">${esc(d.why)}</p>${d.evidence.by_source.map((x) => `<div class="wbar"><span>${esc(x.source)}</span><div class="t2"><i style="width:${(x.count / d.evidence.evidence_count) * 100}%;background:var(--c-negative)"></i></div><span class="n">${x.count}</span></div>`).join('')}
+        <div class="actions" style="margin-top:0">${actionRows({ o: d }, d.actions)}</div></article>`;
+    const keep = L.canary_reviews.filter((c) => c.verdict === 'keep').length; const back = L.canary_reviews.filter((c) => c.verdict === 'roll_back').length;
+    el.innerHTML = `<h2>${L.proposals.length} changes proposed from what buyers and sellers said; ${keep} canary to keep, ${back} to roll back</h2>
+      <p class="note">Feedback Loop turns GTM Pulse results into small, capped changes for Account Focus, Buying Group Intelligence and SalesLore. Nothing changes until the owner approves; every approved change starts on 50% of new recommendations, and Pulse compares it with the other 50%.</p>
+      <div class="lflow"><span><b>${L.proposals.length}</b>proposed</span><i>→</i><span>owner approves</span><i>→</i><span>50% canary</span><i>→</i><span><b>${keep}</b>keep · <b>${back}</b>roll back</span><i>·</i><span><b>${L.needs_more_data.length}</b>need more data</span><span><b>${L.blocked.length}</b>blocked</span><span><b>${L.data_fixes.length}</b>data fix</span><span><b>${m.north_star.value_pts > 0 ? '+' : ''}${m.north_star.value_pts}</b>pts average lift from reviewed changes</span></div>
+      <h3>Proposals awaiting approval</h3><p class="note" style="margin-bottom:12px">Policy ${esc(L.policy.version)} · steps capped at ±${Math.round(L.policy.rules.max_step * 100)}% · ${L.excluded_holdout} holdout observations left out of the learning.</p>
+      <div class="lgrid">${L.proposals.map(card).join('')}</div>
+      <h3 style="margin-top:28px">Canary reviews</h3><div class="lgrid" style="margin-top:12px">${L.canary_reviews.map(canary).join('')}</div>
+      <h3 style="margin-top:28px">Stopped before approval</h3>
+      <div class="lgrid" style="margin-top:12px">${L.data_fixes.map(fix).join('')}
+        <article class="lcard"><h3>Not proposed</h3>${L.needs_more_data.map((n) => `<p class="note" style="margin:0"><b>${esc(n.label)}</b>: needs more data. ${n.evidence.n} outreach so far, ${n.needed} more needed before any change.</p>`).join('')}
+        ${L.blocked.map((b) => `<p class="note" style="margin:0"><b>${esc(b.label)}</b>: blocked. ${esc(b.reason)}. It would have moved ${b.would_be.from.toFixed(2)} → ${b.would_be.to.toFixed(2)} (${esc(b.evidence.rate_pct)}% vs ${esc(b.evidence.baseline_pct)}% baseline).</p>`).join('')}
+        <details><summary class="note">${L.steady.length} settings with no clear difference: left alone</summary><div class="scroll"><table><tbody>${L.steady.map((x) => `<tr><td>${esc(x.label)}</td><td class="n">${x.evidence.rate_pct}% vs ${x.evidence.baseline_pct}%</td></tr>`).join('')}</tbody></table></div></details></article></div>`;
+  }
+
   // ------------------------------------------------------------ routing
-  const TABS = ['inbox', 'adoption', 'signals', 'impact', 'how'];
+  const TABS = ['inbox', 'adoption', 'signals', 'impact', 'loop', 'how'];
   function route() {
     const h = location.hash.replace('#', ''); const t = TABS.includes(h) ? h : 'inbox';
     for (const id of TABS) $('#' + id).classList.toggle('on', id === t);
     for (const a of document.querySelectorAll('nav.tabs a')) { if (a.dataset.tab === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   }
   addEventListener('hashchange', route);
-  $('#viewAs').addEventListener('change', (e) => { viewAs = e.target.value; try { localStorage.setItem('pulse.viewAs', viewAs); } catch (_) {} renderDetail(); });
+  $('#viewAs').addEventListener('change', (e) => { viewAs = e.target.value; try { localStorage.setItem('pulse.viewAs', viewAs); } catch (_) {} renderDetail(); renderLoop(); });
 
   async function start() {
     try { S = await api.load(); } catch (err) { $('#detail').innerHTML = `<div class="empty">${esc(err.message)}</div>`; return; }
     window.PULSE_CLASSES = ['high_intent', 'future_buying', 'conditional', 'negative', 'product_feedback', 'insufficient'];
     window.PULSE_PRODUCTS = Object.fromEntries(S.products.map((p) => [p.id, p.name]));
     let saved = null; try { saved = localStorage.getItem('pulse.viewAs'); } catch (_) {}
+    const owners = (S.owners || []).map((o) => ({ id: o.id, name: o.name, role: o.role }));
+    S.sellers = S.sellers.concat(owners.filter((o) => !S.sellers.some((x) => x.id === o.id)));
     viewAs = S.sellers.some((s) => s.id === saved) ? saved : 'S01';
-    $('#viewAs').innerHTML = S.sellers.filter((s) => ['S01', 'S02', 'S03', 'S04'].includes(s.id) || S.signals.some((g) => g.seller_id === s.id && g.hero_n)).map((s) => `<option value="${esc(s.id)}" ${s.id === viewAs ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+    $('#viewAs').innerHTML = S.sellers.filter((s) => ['S01', 'S02', 'S03', 'S04'].includes(s.id) || owners.some((o) => o.id === s.id) || S.signals.some((g) => g.seller_id === s.id && g.hero_n)).map((s) => `<option value="${esc(s.id)}" ${s.id === viewAs ? 'selected' : ''}>${esc(s.name)}${s.role && s.id.startsWith('R') ? ' (' + esc(s.role) + ')' : ''}</option>`).join('');
     if (S.mode !== 'static') $('#modeTag').textContent = (S.mode === 'live' ? 'Live: Postgres' : 'Offline fixtures') + ' · all data fictional';
     sel = (S.signals.find((s) => s.hero_n === 1) || S.signals[0] || {}).id;
-    renderHero(); renderList(); renderDetail(); renderAdoption(); renderSignals(); renderImpact(); renderHow(); route(); scrollTo(0, 0);
+    renderHero(); renderList(); renderDetail(); renderAdoption(); renderSignals(); renderImpact(); renderLoop(); renderHow(); route(); scrollTo(0, 0);
     stripObs.observe(stripFig);
   }
   start();

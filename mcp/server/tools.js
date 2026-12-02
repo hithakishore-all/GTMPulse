@@ -91,4 +91,23 @@ function metrics(run, a = {}) {
   };
 }
 
-module.exports = { CLASSES, CLASS_NAMES, searchSignals, getAccount, pendingActions, metrics };
+function feedbackLoop(run, decisions, a = {}) {
+  const L = run.loop;
+  if (!L) return { available: false, message: 'This GTM Pulse run has no Feedback Loop data.' };
+  const owner = (id) => ((run.owners || []).find((o) => o.id === id) || {}).name || id;
+  const dec = (p) => { const d = p.actions && p.actions[0] && decisions[p.actions[0].id]; return d ? `${d.decision} by ${owner(d.actor_id)}` : (p.actions && p.actions.length ? 'pending owner approval' : 'no action needed'); };
+  const want = (p) => !a.product || p.product === a.product;
+  return {
+    how_it_works: 'Feedback Loop proposes capped weight changes from GTM Pulse results. Nothing changes until the owner approves; an approved change runs on a 50% canary and is kept or rolled back on treated vs control.',
+    policy_version: L.policy.version, max_step_pct: Math.round(L.policy.rules.max_step * 100),
+    proposals: L.proposals.filter(want).map((p) => ({ id: p.id, product: p.product_name, change: `${p.direction} ${p.label}: ${p.current.toFixed(2)} -> ${p.proposed.toFixed(2)}`, capped: p.capped, uncapped_step_pct: p.uncapped_step_pct,
+      why: p.why, interval_pct: p.evidence.interval_pct, buyer_quotes: p.evidence.quotes, counter_evidence: p.evidence.counter_evidence || [], override_reasons: p.evidence.overrides,
+      evidence_count: p.evidence.evidence_count, owner: owner(p.owner_id), decision: dec(p) })),
+    canary_reviews: L.canary_reviews.filter(want).map((c) => ({ change: `${c.change_id} ${c.label}: ${c.from} -> ${c.to}`, days_live: c.days_live, treated_pct: c.treated.rate_pct, control_pct: c.control.rate_pct, verdict: c.verdict, why: c.why, decision: dec(c) })),
+    not_proposed: { needs_more_data: L.needs_more_data.map((n) => ({ setting: n.label, have: n.evidence.n, needed_more: n.needed })), blocked: L.blocked.map((b) => ({ setting: b.label, reason: b.reason })) },
+    data_fixes: L.data_fixes.map((d) => ({ finding: d.why, decision: dec(d) })),
+    north_star: L.metrics.north_star,
+  };
+}
+
+module.exports = { CLASSES, CLASS_NAMES, searchSignals, getAccount, pendingActions, metrics, feedbackLoop };

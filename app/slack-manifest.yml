@@ -10,7 +10,7 @@ features:
   slash_commands:
     - command: /pulse
       description: Your signal inbox, the team digest, or one account
-      usage_hint: "[digest | <account> | help]"
+      usage_hint: "[digest | loop | <account> | help]"
       should_escape: false
 oauth_config:
   scopes:

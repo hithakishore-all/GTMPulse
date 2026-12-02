@@ -47,3 +47,20 @@ SELECT r.run_id, s->>'id' AS signal_id, s->>'account' AS account, s->>'contact' 
 FROM v_latest_run r
 CROSS JOIN LATERAL jsonb_array_elements(r.output->'signals') s
 CROSS JOIN LATERAL jsonb_each(CASE WHEN s->'fields' = '{}'::jsonb THEN '{"none":{"value":null,"quote":null}}'::jsonb ELSE s->'fields' END) f;
+
+-- Feedback Loop: every approved change, keep or rollback, as the policy history products read.
+CREATE OR REPLACE VIEW v_policy_changes AS
+SELECT h.handoff_id, h.created_at, h.target_product, h.payload->>'kind' AS change_kind, h.payload->>'label' AS change,
+       (h.payload->>'canary')::numeric AS canary_share, d.item_id, d.actor_id AS approved_by, d.decision
+FROM handoffs h JOIN decisions d ON d.decision_id = h.decision_id
+WHERE h.payload->>'kind' IN ('apply_change', 'keep_change', 'roll_back', 'data_fix');
+
+-- Feedback Loop proposals in the latest run, with their evidence, for agents and BI.
+CREATE OR REPLACE VIEW v_loop_proposals AS
+SELECT r.run_id, p->>'id' AS proposal_id, p->>'product' AS product, p->>'param' AS parameter, p->>'label' AS label,
+       (p->>'current')::numeric AS current_weight, (p->>'proposed')::numeric AS proposed_weight, (p->>'capped')::boolean AS capped,
+       p->>'why' AS why, (p->'evidence'->>'evidence_count')::int AS evidence_count, p->'evidence'->'quotes' AS buyer_quotes,
+       p->'evidence'->'overrides' AS override_reasons, d.decision, d.actor_id AS decided_by
+FROM v_latest_run r
+CROSS JOIN LATERAL jsonb_array_elements(COALESCE(r.output->'loop'->'proposals', '[]'::jsonb)) p
+LEFT JOIN v_latest_decisions d ON d.action_id = p->>'id' || '-A1';

@@ -23,6 +23,7 @@ test('postgres: setup, parity with fixtures, least privilege, live workflow', { 
   assert.equal(run.run.id, fx.run.id);
   assert.deepEqual(run.signals, fx.signals, 'Postgres run equals the offline fixtures run');
   assert.deepEqual(run.metrics, fx.metrics);
+  assert.deepEqual(run.loop, fx.loop, 'Feedback Loop output matches too');
   // roles are shared across databases on one server: reuse gtm_pulse_app, set a throwaway password for the test
   await c.query("ALTER ROLE gtm_pulse_app PASSWORD 'pulse_test_only'");
   await assert.rejects(c.query('UPDATE gtm_pulse.runs SET engine_version = $1', ['x']), /append-only/);

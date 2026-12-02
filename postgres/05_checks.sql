@@ -8,7 +8,11 @@ WITH expected(kind, n) AS (VALUES
   ('recommendation', 385),
   ('event', 1617),
   ('reply', 75),
-  ('outcome', 35))
+  ('outcome', 35),
+  ('owner', 2),
+  ('loop_observation', 803),
+  ('loop_change', 2),
+  ('canary_observation', 256))
 SELECT e.kind, e.n AS expected, count(i.id) AS actual, CASE WHEN count(i.id) = e.n THEN 'ok' ELSE 'MISMATCH' END AS status
 FROM expected e LEFT JOIN inputs i ON i.kind = e.kind GROUP BY e.kind, e.n ORDER BY e.kind;
 

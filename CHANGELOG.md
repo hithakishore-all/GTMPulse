@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 (2026-12-01)
+
+- **Feedback Loop:** capped, evidence-backed change proposals for Account Focus, BGI and SalesLore; owner-only approval; 50% canary; keep or roll back against control; stop rules (needs more data, protected segments, data fixes).
+- New console tab, `/pulse loop` in Slack, `feedback_loop` tool for Claude, views `v_loop_proposals` and `v_policy_changes`.
+
 ## 1.0.1 (2026-12-01)
 
 - Timing values come from the whole sentence ("budget opens in Q1" is Q1, not "next quarter"); run IDs now change when engine output changes.

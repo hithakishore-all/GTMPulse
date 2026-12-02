@@ -40,6 +40,8 @@ test('slack blocks: owner sees buttons, others do not; inbox stays under 50 bloc
   assert.ok(B.inbox(fx, null).blocks.length <= 50);
   assert.match(B.digest(fx).text, /north star/);
   assert.equal(B.findByAccount(fx, 'solano').hero_n, 8);
+  const lb = B.loop(fx, 'R01');
+  assert.ok(lb.blocks.some((b) => b.type === 'actions')); assert.ok(!B.loop(fx, 'S01').blocks.some((b) => b.type === 'actions')); assert.ok(lb.blocks.length <= 50);
 });
 
 test('offline server: full workflow through the API', async () => {

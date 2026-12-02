@@ -10,13 +10,16 @@ CREATE TABLE IF NOT EXISTS config (
 );
 
 CREATE TABLE IF NOT EXISTS inputs (
-  kind text NOT NULL CHECK (kind IN ('product','seller','account','contact','recommendation','event','reply','outcome')),
+  kind text NOT NULL,
   ord  int  NOT NULL,
   id   text NOT NULL,
   doc  jsonb NOT NULL,
   PRIMARY KEY (kind, id)
 );
 CREATE INDEX IF NOT EXISTS inputs_kind_ord ON inputs (kind, ord);
+-- kinds are (re)declared here so older databases pick up the Feedback Loop kinds on re-run
+ALTER TABLE inputs DROP CONSTRAINT IF EXISTS inputs_kind_check;
+ALTER TABLE inputs ADD CONSTRAINT inputs_kind_check CHECK (kind IN ('product','seller','account','contact','recommendation','event','reply','outcome','owner','loop_observation','loop_change','canary_observation'));
 
 CREATE TABLE IF NOT EXISTS runs (
   run_id         text PRIMARY KEY,

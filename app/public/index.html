@@ -160,6 +160,24 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
 .chap .who{display:block;font-size:12px;font-weight:600}
 .trylink{display:inline-flex;margin-top:14px;color:#ffb35c;font-weight:600;text-decoration:none;min-height:44px;align-items:center}
 @media(max-width:900px){.wgrid{grid-template-columns:minmax(0,1fr)}.chap{max-height:320px}}
+.lflow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 22px;font-size:14px}
+.lflow span{background:var(--panel);border-radius:10px;padding:8px 12px}.lflow b{font:700 18px Outfit,sans-serif;margin-right:4px}.lflow i{color:var(--muted);font-style:normal}
+.lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lcard{border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.lcard.kept{border-color:var(--ok)}.lcard.back{border-color:var(--c-negative)}
+.lhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.wt{font:700 30px/1 Outfit,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.wt small{font:500 14px Inter,sans-serif;color:var(--muted);margin-left:6px}
+.wbar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.wbar .t2{height:10px;background:var(--panel);border-radius:6px;overflow:hidden}.wbar .t2 i{display:block;height:100%;border-radius:6px}
+.quote{font-size:14px;border-left:4px solid var(--c-high);padding:6px 10px;background:var(--panel);border-radius:6px}
+.quote.counter{border-left-color:var(--c-negative)}
+.quote small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.checks{list-style:none;margin:0;padding:0;font-size:13px;display:grid;gap:3px}
+.checks li::before{content:"✓";color:var(--ok);font-weight:700;margin-right:6px}
+.checks li.warn::before{content:"!";color:var(--warn)}.checks li.no::before{content:"✕";color:var(--c-negative)}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px}
+@media(max-width:900px){.lgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.inbox,.cols,.two{grid-template-columns:minmax(0,1fr)}.stations{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.rail{grid-template-columns:repeat(3,minmax(0,1fr))}.ladder{grid-template-columns:minmax(0,1fr)}.viewas span{display:none}.frow{grid-template-columns:6.5em minmax(0,1fr) 6.2em}.hbar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.2em}.dumb{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -189,6 +207,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
     <a href="#adoption" data-tab="adoption">Adoption</a>
     <a href="#signals" data-tab="signals">Customer signals</a>
     <a href="#impact" data-tab="impact">Impact</a>
+    <a href="#loop" data-tab="loop">Feedback loop</a>
     <a href="#how" data-tab="how">How it works</a>
     <label class="viewas"><span>Viewing as</span><select id="viewAs" aria-label="Viewing as"></select></label>
   </div>
@@ -200,6 +219,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
   <section id="adoption" aria-label="Adoption explorer"></section>
   <section id="signals" aria-label="Customer signal explorer"></section>
   <section id="impact" aria-label="Impact explorer"></section>
+  <section id="loop" aria-label="Feedback loop"></section>
   <section id="how" aria-label="How it works"></section>
 </div></main>
 <footer class="band"><div class="wrap">GTM Pulse prototype. Scripted classifier over synthetic, fictional data; targets and ROI inputs are proposals to confirm. Pulse never sends anything to a buyer: every action needs the account owner's approval and becomes a hand-off record.</div></footer>

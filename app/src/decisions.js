@@ -19,6 +19,10 @@
     for (const s of runOut.signals) addItem(s.id, s.seller_id, s.account, s.actions);
     for (const s of runOut.stalls) addItem(s.id, s.seller_id, s.account, [s.action]);
     for (const s of runOut.stale_contacts) addItem(s.id, s.seller_id, s.account, [s.action]);
+    if (runOut.loop) {
+      // Feedback Loop items are owned by the product owner (RevOps or enablement), not a seller
+      for (const p of [...runOut.loop.proposals, ...runOut.loop.data_fixes, ...runOut.loop.canary_reviews]) if (p.actions && p.actions.length) addItem(p.id, p.owner_id, p.account, p.actions);
+    }
     return items;
   }
 
@@ -34,7 +38,7 @@
     if (!item) return { status: 404, error: `Unknown item ${item_id}` };
     const action = item.actions[action_id];
     if (!action) return { status: 404, error: `Action ${action_id} does not belong to ${item_id}` };
-    if (actor_id !== item.owner_id) return { status: 403, error: 'Only the account owner can decide on this action' };
+    if (actor_id !== item.owner_id) return { status: 403, error: item_id.startsWith('FL-') ? 'Only the owner of this product\'s settings can decide on this change' : 'Only the account owner can decide on this action' };
     if (decision === 'dismissed' && !reason) return { status: 400, error: 'A reason is required to dismiss' };
     if (decision === 'edited' && !(edited_label && String(edited_label).trim())) return { status: 400, error: 'edited_label is required for an edit' };
     const prior = existing.find((d) => d.action_id === action_id);
@@ -45,6 +49,7 @@
     if (decision !== 'dismissed' && action.target && action.target !== 'none') {
       handoff = { handoff_id: `H-${action_id}`, decision_id: d.decision_id, target_product: action.target, target_name: action.target_name,
         payload: { item_id, account: item.account, kind: action.kind, label: d.label }, created_at: d.decided_at };
+      if (item_id.startsWith('FL-')) handoff.payload.canary = action.kind === 'apply_change' ? 0.5 : null;
     }
     return { decision: d, handoff };
   }

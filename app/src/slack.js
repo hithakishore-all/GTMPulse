@@ -1,6 +1,7 @@
 // Slack bot (Bolt, Socket Mode: no public URL needed).
 //   /pulse            inbox: signals waiting on you, with Approve / Edit / Dismiss
 //   /pulse digest     north star, adoption, signal mix, attribution
+//   /pulse loop       Feedback Loop proposals and canary reviews (owner-only buttons)
 //   /pulse <account>  one account's signal card
 //   /pulse help
 // Owner-only: a Slack user can act only if PULSE_SLACK_OWNERS maps them to the item's seller.
@@ -18,6 +19,7 @@ async function startSlack(store, cfg) {
     const me = owners[command.user_id] || null;
     if (!text || text === 'inbox') return respond({ response_type: 'ephemeral', ...B.inbox(s, me) });
     if (text === 'digest') return respond({ response_type: 'ephemeral', ...B.digest(s) });
+    if (text === 'loop') return respond({ response_type: 'ephemeral', ...B.loop(s, me) });
     if (text === 'help') return respond({ response_type: 'ephemeral', text: B.HELP });
     const hit = B.findByAccount(s, text);
     if (!hit) return respond({ response_type: 'ephemeral', text: `No signal found for “${text}”. Try /pulse for your inbox.` });

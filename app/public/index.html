@@ -148,13 +148,26 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .toast.show{opacity:1}
 .empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.walk{background:#0b1726;color:#e8f1fa}
+.walk h2{color:#f2f7fc}.walk .sub{color:#a9c1d8;margin-top:6px;max-width:70ch}
+.wgrid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:20px;margin-top:18px;align-items:start}
+.wgrid video{width:100%;aspect-ratio:16/10;background:#000;border-radius:14px;display:block}
+.chap{list-style:none;margin:0;padding:0;max-height:min(560px,62vw);overflow:auto;border-radius:12px;background:#0f2140}
+.chap button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px;width:100%;padding:9px 12px;border-bottom:1px solid #1d3558;font-size:14px;line-height:1.35}
+.chap button:hover,.chap button[aria-current=true]{background:#173057}
+.chap button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.chap .tm{font-variant-numeric:tabular-nums;color:#a9c1d8}
+.chap .who{display:block;font-size:12px;font-weight:600}
+.trylink{display:inline-flex;margin-top:14px;color:#ffb35c;font-weight:600;text-decoration:none;min-height:44px;align-items:center}
+@media(max-width:900px){.wgrid{grid-template-columns:minmax(0,1fr)}.chap{max-height:320px}}
 @media(max-width:900px){.inbox,.cols,.two{grid-template-columns:minmax(0,1fr)}.stations{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.rail{grid-template-columns:repeat(3,minmax(0,1fr))}.ladder{grid-template-columns:minmax(0,1fr)}.viewas span{display:none}.frow{grid-template-columns:6.5em minmax(0,1fr) 6.2em}.hbar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.2em}.dumb{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header class="band hero">
+<!--VIDEO-->
+<header class="band hero" id="try">
   <div class="wrap">
     <div class="top">
       <div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#10223a"/><path d="M4 19h6l3-8 4 15 4-11 2 4h7" fill="none" stroke="#ff7a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>GTM Pulse</div>

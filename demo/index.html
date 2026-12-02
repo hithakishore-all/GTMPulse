@@ -148,13 +148,36 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .toast.show{opacity:1}
 .empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.walk{background:#0b1726;color:#e8f1fa}
+.walk h2{color:#f2f7fc}.walk .sub{color:#a9c1d8;margin-top:6px;max-width:70ch}
+.wgrid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:20px;margin-top:18px;align-items:start}
+.wgrid video{width:100%;aspect-ratio:16/10;background:#000;border-radius:14px;display:block}
+.chap{list-style:none;margin:0;padding:0;max-height:min(560px,62vw);overflow:auto;border-radius:12px;background:#0f2140}
+.chap button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px;width:100%;padding:9px 12px;border-bottom:1px solid #1d3558;font-size:14px;line-height:1.35}
+.chap button:hover,.chap button[aria-current=true]{background:#173057}
+.chap button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.chap .tm{font-variant-numeric:tabular-nums;color:#a9c1d8}
+.chap .who{display:block;font-size:12px;font-weight:600}
+.trylink{display:inline-flex;margin-top:14px;color:#ffb35c;font-weight:600;text-decoration:none;min-height:44px;align-items:center}
+@media(max-width:900px){.wgrid{grid-template-columns:minmax(0,1fr)}.chap{max-height:320px}}
 @media(max-width:900px){.inbox,.cols,.two{grid-template-columns:minmax(0,1fr)}.stations{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.rail{grid-template-columns:repeat(3,minmax(0,1fr))}.ladder{grid-template-columns:minmax(0,1fr)}.viewas span{display:none}.frow{grid-template-columns:6.5em minmax(0,1fr) 6.2em}.hbar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.2em}.dumb{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header class="band hero">
+<section class="band walk" aria-label="Walkthrough video"><div class="wrap">
+  <h2>Watch GTM Pulse in under 3 minutes</h2>
+  <p class="sub">A captioned walkthrough of the real app (no sound): an AE acts on buyer signals, an owner rule holds, and RevOps checks adoption and attributable impact. All data is fictional.</p>
+  <div class="wgrid"><video id="walk" controls playsinline preload="metadata" poster="video/poster.jpg"><source src="video/gtm-pulse-walkthrough.mp4" type="video/mp4"></video>
+  <ol class="chap" id="chap" aria-label="Chapters"><li><button data-t="0" data-i="0"><span class="tm">0:00</span><span><span class="who" style="color:#a9c1d8">Title</span>GTM Pulse in one line</span></button></li><li><button data-t="7.2" data-i="1"><span class="tm">0:07</span><span><span class="who" style="color:#ff9a4d">Maya Chen</span>The pulse of every buyer reply</span></button></li><li><button data-t="14.1" data-i="2"><span class="tm">0:14</span><span><span class="who" style="color:#ff9a4d">Maya Chen</span>Replies land as an inbox, not a score</span></button></li><li><button data-t="21.2" data-i="3"><span class="tm">0:21</span><span><span class="who" style="color:#ff9a4d">Maya Chen</span>The buyer&#39;s own words, highlighted</span></button></li><li><button data-t="27.5" data-i="4"><span class="tm">0:27</span><span><span class="who" style="color:#ff9a4d">Maya Chen</span>Two signals in one reply</span></button></li><li><button data-t="33.9" data-i="5"><span class="tm">0:33</span><span><span class="who" style="color:#ff9a4d">Maya Chen</span>Six stages, one trace</span></button></li><li><button data-t="39.2" data-i="6"><span class="tm">0:39</span><span><span class="who" style="color:#ff9a4d">Maya Chen</span>Approving sends a hand-off, not an email</span></button></li><li><button data-t="49.2" data-i="7"><span class="tm">0:49</span><span><span class="who" style="color:#ff9a4d">Maya Chen</span>Edit, then approve</span></button></li><li><button data-t="62.5" data-i="8"><span class="tm">1:02</span><span><span class="who" style="color:#ff9a4d">Maya Chen</span>It rejects claims the buyer never made</span></button></li><li><button data-t="72.7" data-i="9"><span class="tm">1:12</span><span><span class="who" style="color:#ff9a4d">Maya Chen</span>Silence is not a no</span></button></li><li><button data-t="81.9" data-i="10"><span class="tm">1:21</span><span><span class="who" style="color:#ff9a4d">Maya Chen</span>Only the owner can approve</span></button></li><li><button data-t="89.4" data-i="11"><span class="tm">1:29</span><span><span class="who" style="color:#a693ff">Sam Okafor</span>Sam books the demo the buyer asked for</span></button></li><li><button data-t="103.6" data-i="12"><span class="tm">1:43</span><span><span class="who" style="color:#6cc4ef">Jordan Blake</span>Generated is not adopted</span></button></li><li><button data-t="112.1" data-i="13"><span class="tm">1:52</span><span><span class="who" style="color:#6cc4ef">Jordan Blake</span>Overrides come with reasons</span></button></li><li><button data-t="119.2" data-i="14"><span class="tm">1:59</span><span><span class="who" style="color:#6cc4ef">Jordan Blake</span>Six classes, not a sentiment score</span></button></li><li><button data-t="127.8" data-i="15"><span class="tm">2:07</span><span><span class="who" style="color:#6cc4ef">Jordan Blake</span>Quality, stated honestly</span></button></li><li><button data-t="134.8" data-i="16"><span class="tm">2:14</span><span><span class="who" style="color:#6cc4ef">Jordan Blake</span>Influenced is not attributable</span></button></li><li><button data-t="143.8" data-i="17"><span class="tm">2:23</span><span><span class="who" style="color:#6cc4ef">Jordan Blake</span>ROI, worked out line by line</span></button></li><li><button data-t="151.3" data-i="18"><span class="tm">2:31</span><span><span class="who" style="color:#6cc4ef">Jordan Blake</span>Every decision is on the record</span></button></li><li><button data-t="159.8" data-i="19"><span class="tm">2:39</span><span><span class="who" style="color:#a9c1d8">Closing</span>Try it yourself</span></button></li></ol></div>
+  <a class="trylink" href="#inbox" id="tryit">Try it yourself below</a></div></section>
+<script>{const v=document.getElementById('walk');const bs=[...document.querySelectorAll('#chap button')];
+document.getElementById('chap').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;v.currentTime=Number(b.dataset.t);v.play().catch(()=>{});});
+v.addEventListener('timeupdate',()=>{let k=0;bs.forEach((b,i)=>{if(Number(b.dataset.t)<=v.currentTime+0.2)k=i;});bs.forEach((b,i)=>b.setAttribute('aria-current',String(i===k)));});
+const chap=document.getElementById('chap');const fit=()=>{chap.style.maxHeight=innerWidth>900?v.clientHeight+'px':'';};new ResizeObserver(fit).observe(v);fit();
+document.getElementById('tryit').addEventListener('click',(e)=>{e.preventDefault();location.hash='inbox';document.getElementById('try').scrollIntoView({behavior:'smooth'});});}</script>
+<header class="band hero" id="try">
   <div class="wrap">
     <div class="top">
       <div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#10223a"/><path d="M4 19h6l3-8 4 15 4-11 2 4h7" fill="none" stroke="#ff7a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>GTM Pulse</div>

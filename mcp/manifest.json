@@ -1,0 +1,41 @@
+{
+  "manifest_version": "0.3",
+  "name": "gtm-pulse",
+  "display_name": "GTM Pulse",
+  "version": "1.0.1",
+  "description": "Ask Claude about buyer signals and seller adoption. Every answer carries the buyer's own words and an evidence ID.",
+  "long_description": "GTM Pulse traces each AI recommendation from an AI GTM toolkit (Account Focus, Buying Group Intelligence, GTM Orbit, SalesLore) to what the seller did and what the buyer said back. This read-only extension lets Claude search buyer replies by meaning (\"which accounts said budget opens next quarter?\"), look up an account, list what is waiting on sellers and read adoption and impact metrics. It works immediately on a bundled synthetic demo run (all companies and people are fictional). To use your own data, give it the connection string for the read-only gtm_pulse_reader Postgres login. It cannot approve, edit or send anything.",
+  "author": { "name": "Hitha Kishore", "url": "https://github.com/hithakishore-all" },
+  "repository": { "type": "git", "url": "https://github.com/hithakishore-all/gtmpulse" },
+  "homepage": "https://github.com/hithakishore-all/gtmpulse",
+  "documentation": "https://github.com/hithakishore-all/gtmpulse/blob/main/docs/SETUP_CLAUDE.md",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": { "PULSE_MCP_DATABASE_URL": "${user_config.database_url}" }
+    }
+  },
+  "tools": [
+    { "name": "search_signals", "description": "Find buyer replies by what they said, signal class, field or account, with quotes and evidence IDs" },
+    { "name": "get_account", "description": "Every signal, next action and decision for one account" },
+    { "name": "list_pending_actions", "description": "What is waiting on each seller's decision" },
+    { "name": "pulse_metrics", "description": "North star, adoption, signal mix and attributable impact" }
+  ],
+  "keywords": ["gtm", "sales", "buyer signals", "adoption", "revenue intelligence", "postgres"],
+  "license": "Apache-2.0",
+  "user_config": {
+    "database_url": {
+      "type": "string",
+      "title": "Postgres reader connection string (optional)",
+      "description": "Leave empty to use the bundled demo data. For your own GTM Pulse database, use the read-only gtm_pulse_reader login, e.g. postgresql://gtm_pulse_reader:PASSWORD@HOST/DB?sslmode=require",
+      "required": false,
+      "sensitive": true,
+      "default": ""
+    }
+  },
+  "compatibility": { "platforms": ["darwin", "win32", "linux"], "runtimes": { "node": ">=18.0.0" } }
+}

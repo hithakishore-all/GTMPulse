@@ -176,8 +176,8 @@
   }
  ],
  "run": {
-  "id": "RUN-2026-12-01-905007ab",
-  "engine_version": "1.0.0",
+  "id": "RUN-2026-12-01-905007ab-9c117e",
+  "engine_version": "1.0.1",
   "input_hash": "905007ab",
   "demo_today": "2026-12-01"
  },
@@ -997,7 +997,7 @@
    "urgency": "low",
    "fields": {
     "timing": {
-     "value": "next quarter",
+     "value": "Q1",
      "quote": "Not this quarter, but our budget opens in Q1.",
      "origin": "rules"
     },
@@ -1027,7 +1027,7 @@
     {
      "id": "SG-RP0066-A1",
      "kind": "set_timing",
-     "label": "Follow up next quarter; update opportunity timing",
+     "label": "Follow up in Q1; update opportunity timing",
      "target": "account_focus",
      "target_name": "Account Focus"
     }
@@ -1185,7 +1185,7 @@
    "urgency": "low",
    "fields": {
     "timing": {
-     "value": "next quarter",
+     "value": "Q1",
      "quote": "Not this quarter, but our budget opens in Q1.",
      "origin": "rules"
     },
@@ -1215,7 +1215,7 @@
     {
      "id": "SG-RP0055-A1",
      "kind": "set_timing",
-     "label": "Follow up next quarter; update opportunity timing",
+     "label": "Follow up in Q1; update opportunity timing",
      "target": "account_focus",
      "target_name": "Account Focus"
     }
@@ -2893,7 +2893,7 @@
    "urgency": "low",
    "fields": {
     "timing": {
-     "value": "next quarter",
+     "value": "Q1",
      "quote": "Not this quarter, but our budget opens in Q1.",
      "origin": "rules"
     },
@@ -2923,7 +2923,7 @@
     {
      "id": "SG-RP0043-A1",
      "kind": "set_timing",
-     "label": "Follow up next quarter; update opportunity timing",
+     "label": "Follow up in Q1; update opportunity timing",
      "target": "account_focus",
      "target_name": "Account Focus"
     }
@@ -4701,7 +4701,7 @@
    "urgency": "low",
    "fields": {
     "timing": {
-     "value": "next quarter",
+     "value": "Q1",
      "quote": "Not this quarter, but our budget opens in Q1.",
      "origin": "rules"
     },
@@ -4731,7 +4731,7 @@
     {
      "id": "SG-RP0003-A1",
      "kind": "set_timing",
-     "label": "Follow up next quarter; update opportunity timing",
+     "label": "Follow up in Q1; update opportunity timing",
      "target": "account_focus",
      "target_name": "Account Focus"
     }
@@ -5834,8 +5834,8 @@
    "actor": "pulse_engine",
    "event_type": "run_started",
    "detail": {
-    "run_id": "RUN-2026-12-01-905007ab",
-    "engine_version": "1.0.0",
+    "run_id": "RUN-2026-12-01-905007ab-9c117e",
+    "engine_version": "1.0.1",
     "inputs": {
      "recommendations": 385,
      "events": 1617,
@@ -7446,7 +7446,7 @@
    "actor": "pulse_engine",
    "event_type": "run_completed",
    "detail": {
-    "run_id": "RUN-2026-12-01-905007ab",
+    "run_id": "RUN-2026-12-01-905007ab-9c117e",
     "signals": 75,
     "stalls": 20,
     "stale_contacts": 1

@@ -7,3 +7,4 @@ postgres/06_sync_salesforce.sql
 *.log
 .DS_Store
 scripts/video/out/
+mcp/node_modules/

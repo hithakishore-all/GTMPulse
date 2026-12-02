@@ -23,7 +23,7 @@ PERSONAS = {
     "jordan": ("Jordan Blake", "sales manager, RevOps view", "#4fb3e8", "S01"),
 }
 TOTAL = 18
-DEMO_URL = "https://claude.ai/artifact/SrWriHdRKHh35g7xcDGRjQ"
+DEMO_URL = "hithakishore-all.github.io/gtm-pulse"
 CODE_URL = "github.com/hithakishore-all/gtmpulse"
 
 

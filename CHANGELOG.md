@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 (2026-12-01)
+
+- Timing values come from the whole sentence ("budget opens in Q1" is Q1, not "next quarter"); run IDs now change when engine output changes.
+- Read-only `gtm_pulse_reader` role and a Claude MCP server / Desktop extension (`mcp/`).
+
 ## 1.0.0 (2026-12-01)
 
 - First prototype: shared event contract across Account Focus, Buying Group Intelligence, GTM Orbit and SalesLore.

@@ -12,7 +12,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const ENGINE_VERSION = '1.0.0';
+  const ENGINE_VERSION = '1.0.1';
   const MAX_RETRIES = 2;
 
   const CLASSES = {
@@ -88,7 +88,7 @@
     for (const s of sentences(text)) {
       // past events ("renewed it in October") and refusals are not buying timing
       const m = s.match(RX.timing);
-      if (m && !RX.incumbent.test(s) && !RX.noNeed.test(s)) { put('timing', normTiming(m[0]), s); break; }
+      if (m && !RX.incumbent.test(s) && !RX.noNeed.test(s)) { put('timing', normTiming(s), s); break; }
     }
     if ((h = findSentence(text, RX.budgetFuture))) put('budget', 'future', h.quote);
     else if ((h = findSentence(text, RX.budgetUncertain))) put('budget', 'uncertain', h.quote);
@@ -219,7 +219,7 @@
     const audit = []; let auditN = 0;
     const au = (event_type, detail) => audit.push({ seq: ++auditN, actor: 'pulse_engine', event_type, detail });
     const inputHash = fnv(JSON.stringify({ r: seed.recommendations.length, e: seed.events.map((e) => e.id + e.event_type).join('|'), p: seed.replies.map((r) => r.id + r.text).join('|') }));
-    const runId = `RUN-${today}-${inputHash}`;
+    let runId = `RUN-${today}-${inputHash}`; // finalized below with an output hash, so engine changes give a new run
     au('run_started', { run_id: runId, engine_version: ENGINE_VERSION, inputs: { recommendations: seed.recommendations.length, events: seed.events.length, replies: seed.replies.length } });
 
     const accounts = Object.fromEntries(seed.accounts.map((a) => [a.id, a]));
@@ -283,6 +283,8 @@
     }
 
     const metrics = computeMetrics(seed, { evByRec, has, first, signals, stalls, sellers, accounts, recs, today });
+    runId = `${runId}-${fnv(ENGINE_VERSION + JSON.stringify(signals.map((x) => [x.id, x.class, x.fields, x.confidence]))).slice(0, 6)}`;
+    audit[0].detail.run_id = runId;
     au('metrics_computed', { north_star: metrics.north_star.value });
     au('run_completed', { run_id: runId, signals: signals.length, stalls: stalls.length, stale_contacts: staleContacts.length });
 

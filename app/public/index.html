@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTM Pulse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a revenue team's live monitor, read by sellers, managers and RevOps
+   IDEA a patient monitor for GTM: every buyer reply is a beat on the pulse line
+   PICTURE the pulse strip: 8 weeks of buyer replies as beats, coloured by signal class, up for buying intent, down for no
+   COLOUR sky-blue band, white ground, ink navy, orange for what needs action; six signal colours; night navy
+   TYPE Outfit 600 display + Inter text
+   LAYOUT band with finding, figures and strip; tabs; inbox list + detail on laptop, stacked on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--muted:light-dark(#4b5e76,#a3b6ca);
+--line:light-dark(#dbe5ef,#22385a);--panel:light-dark(#f3f8fd,#0f2140);--panel2:light-dark(#e8f3fc,#13284b);
+--sky:light-dark(#4fb3e8,#123f66);--band-ink:light-dark(#0b1a2e,#f2f7fc);--band-muted:light-dark(#163552,#b9d3ea);
+--accent:#ff7a1a;--accent-ink:light-dark(#b34a00,#ffa766);
+--c-high:#ff7a1a;--c-future:#1fa971;--c-conditional:#7b61ff;--c-negative:#e5484d;--c-feedback:#0aa2c0;--c-insufficient:#8d9aab;
+--ok:#1fa971;--warn:#d98a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.05;font-weight:700}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;font-weight:600}
+h3{font-size:18px;line-height:1.2;font-weight:600}
+p{margin:0}
+button,select,input{font:inherit;color:inherit}
+.band{padding:clamp(22px,3.4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--sky);color:var(--band-ink);padding-bottom:20px}
+.hero .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font:600 20px/1 Outfit,sans-serif}
+.brand svg{width:34px;height:34px}
+.tag{font-size:13px;color:var(--band-muted);background:color-mix(in srgb,var(--bg) 22%,transparent);padding:5px 10px;border-radius:99px}
+.hero h1{max-width:20ch}
+.lede{margin-top:10px;max-width:64ch;color:var(--band-muted);font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-top:22px}
+.figbox{background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--ink);border-radius:14px;padding:14px 16px}
+.figbox b{display:block;font:700 clamp(26px,3vw,34px)/1.05 Outfit,sans-serif;letter-spacing:-.02em}
+.figbox span{font-size:13px;color:var(--muted)}
+.figbox.hot b{color:var(--accent-ink)}
+.stripwrap{margin-top:18px;background:light-dark(#0f2a44,#081325);border-radius:16px;padding:12px 14px 8px;color:#e7f2fb}
+.striphead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:#b8cee2}
+.fig{position:relative;min-height:170px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:4px}
+.legend i,.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;align-items:center;padding:8px max(5vw,16px);overflow-x:auto}
+nav.tabs a{flex:none;padding:10px 14px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:500;min-height:44px;display:flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--panel2);color:var(--ink)}
+nav.tabs a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,.item:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.viewas{margin-left:auto;flex:none;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+select,input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font-size:16px}
+main section{display:none}main section.on{display:block}
+.inbox{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+.list{display:flex;flex-direction:column;gap:8px}
+.group{font:600 14px Outfit,sans-serif;color:var(--muted);margin:14px 0 2px;display:flex;justify-content:space-between}
+.group:first-child{margin-top:0}
+.item{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.item:hover{background:var(--panel)}
+.item[aria-selected=true]{border-color:var(--ink);background:var(--panel)}
+.item .bar{border-radius:6px}
+.item>span{min-width:0;overflow:hidden}
+.item .t{font-weight:600;display:block}.item .s{display:block;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .m{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--panel2);white-space:nowrap}
+.chip.solid{color:#fff}
+.detail{border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,28px);background:var(--bg)}
+.dhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.meta{font-size:14px;color:var(--muted);margin-top:4px}
+.rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:20px 0}
+.step{position:relative;padding:10px 8px 8px;border-radius:10px;background:var(--panel);color:var(--muted);font-size:13px;text-align:center;transition:background .25s,color .25s}
+.step b{display:block;font:600 14px Outfit,sans-serif}
+.step.lit{background:var(--ink);color:var(--bg)}
+.step.warn{background:var(--warn);color:#1b1100}
+.step.wait{outline:2px dashed var(--accent);outline-offset:-2px;color:var(--ink)}
+blockquote{margin:0;padding:16px 18px;border-radius:12px;background:var(--panel);font-size:17px;line-height:1.6;border-left:6px solid var(--k,var(--c-insufficient))}
+mark{background:color-mix(in srgb,var(--k) 26%,transparent);color:inherit;border-radius:4px;padding:1px 2px;box-shadow:inset 0 -2px 0 var(--k)}
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;margin-top:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.meter{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:8px 0 4px}
+.meter>i{display:block;height:100%;border-radius:99px}
+.vlog{font-size:14px;margin-top:8px}
+.vlog s{color:var(--c-negative)}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.act{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px}
+.act .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.act .lbl{font-weight:600;flex:1 1 220px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.btn:hover{background:var(--panel)}
+.btn.go{background:var(--accent);border-color:var(--accent);color:#1d0c00}
+.btn.go:hover{filter:brightness(1.05)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.done{font-size:14px;color:var(--muted)}
+.done b{color:var(--ink)}
+.note{font-size:14px;color:var(--muted);margin-top:8px}
+.owner{font-size:14px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--warn) 18%,transparent);margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px;margin:18px 0 26px}
+.kpi{background:var(--panel);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font:700 30px/1.05 Outfit,sans-serif}
+.kpi span{font-size:13px;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chips button{min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.funnel{display:flex;flex-direction:column;gap:8px}
+.frow{display:grid;grid-template-columns:8.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
+.ftrack{height:30px;background:var(--panel);border-radius:8px;overflow:hidden}
+.ftrack>i{display:block;height:100%;background:var(--sky);border-radius:8px;transition:width .4s}
+.ftrack>i.end{background:var(--accent)}
+.frow .drop{font-size:12px;color:var(--muted);white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:28px}
+.weeks{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
+.wk{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);height:100%;justify-content:flex-end}
+.wk i{display:block;width:100%;background:var(--sky);border-radius:6px 6px 2px 2px}
+.wk b{color:var(--ink);font-size:13px}
+.hbar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.hbar .t2{height:14px;background:var(--panel);border-radius:6px;overflow:hidden}.hbar .t2 i{display:block;height:100%;background:var(--muted);border-radius:6px}
+.stack100{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:6px 0 4px}
+.stack100 i{display:block;height:100%}
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.rung{border-radius:14px;padding:16px;border:1px solid var(--line)}
+.rung b{display:block;font:700 32px/1.05 Outfit,sans-serif}
+.rung.l3{background:color-mix(in srgb,var(--accent) 14%,var(--bg));border-color:var(--accent)}
+.dumb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;align-items:center;margin:14px 0;font-size:14px}
+.dtrack{position:relative;height:36px}
+.dtrack .ln{position:absolute;top:17px;height:3px;background:var(--line)}
+.dtrack .pt{position:absolute;top:9px;width:18px;height:18px;border-radius:50%;transform:translateX(-50%)}
+.dtrack .pl{position:absolute;top:-6px;font-size:12px;transform:translateX(-50%);white-space:nowrap;color:var(--muted)}
+.sum{font-variant-numeric:tabular-nums}
+.sum td{border:0;padding:6px 8px}.sum tr.tot td{border-top:2px solid var(--ink);font-weight:700}
+.stations{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0}
+.station{border-radius:12px;padding:12px;background:var(--panel);font-size:14px}
+.station b{display:block;font:600 15px Outfit,sans-serif;margin-bottom:4px}
+.audit{font-size:13px;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.audit td{white-space:normal}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:min(92vw,560px);z-index:20}
+.toast.show{opacity:1}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:900px){.inbox,.cols,.two{grid-template-columns:minmax(0,1fr)}.stations{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.rail{grid-template-columns:repeat(3,minmax(0,1fr))}.ladder{grid-template-columns:minmax(0,1fr)}.viewas span{display:none}.frow{grid-template-columns:6.5em minmax(0,1fr) 6.2em}.hbar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.2em}.dumb{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#10223a"/><path d="M4 19h6l3-8 4 15 4-11 2 4h7" fill="none" stroke="#ff7a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>GTM Pulse</div>
+      <div class="tag" id="modeTag">Synthetic demo · all companies and people are fictional</div>
+    </div>
+    <h1 id="headline">Which recommendations moved buyers</h1>
+    <p class="lede">Every AI recommendation from Account Focus, Buying Group Intelligence, GTM Orbit and SalesLore, traced to what the seller did and what the buyer said back.</p>
+    <div class="figs" id="figs"></div>
+    <div class="stripwrap">
+      <div class="striphead"><span id="stripTitle">Buyer replies to Pulse-tracked outreach, last 8 weeks</span><span>Up: buying intent · Down: no or not now</span></div>
+      <div class="fig" id="stripFig"><svg id="strip" role="img" aria-label="Pulse strip of buyer replies by week"></svg></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Views">
+  <div class="wrap">
+    <a href="#inbox" data-tab="inbox">Signal inbox</a>
+    <a href="#adoption" data-tab="adoption">Adoption</a>
+    <a href="#signals" data-tab="signals">Customer signals</a>
+    <a href="#impact" data-tab="impact">Impact</a>
+    <a href="#how" data-tab="how">How it works</a>
+    <label class="viewas"><span>Viewing as</span><select id="viewAs" aria-label="Viewing as"></select></label>
+  </div>
+</nav>
+<main class="band"><div class="wrap">
+  <section id="inbox" aria-label="Signal inbox">
+    <div class="inbox"><div class="list" id="list" role="listbox" aria-label="Signals and items"></div><div class="detail" id="detail"></div></div>
+  </section>
+  <section id="adoption" aria-label="Adoption explorer"></section>
+  <section id="signals" aria-label="Customer signal explorer"></section>
+  <section id="impact" aria-label="Impact explorer"></section>
+  <section id="how" aria-label="How it works"></section>
+</div></main>
+<footer class="band"><div class="wrap">GTM Pulse prototype. Scripted classifier over synthetic, fictional data; targets and ROI inputs are proposals to confirm. Pulse never sends anything to a buyer: every action needs the account owner's approval and becomes a hand-off record.</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!--DATA-->
+<script src="decisions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

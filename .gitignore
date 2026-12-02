@@ -1,0 +1,8 @@
+node_modules/
+.env
+app/.env
+.keys/
+salesforce/export/
+postgres/06_sync_salesforce.sql
+*.log
+.DS_Store

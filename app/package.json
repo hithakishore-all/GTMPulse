@@ -1,0 +1,25 @@
+{
+  "name": "gtm-pulse",
+  "version": "1.0.0",
+  "description": "GTM Pulse: seller adoption and buyer-signal intelligence for an AI GTM toolkit",
+  "license": "Apache-2.0",
+  "private": true,
+  "main": "src/index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node src/index.js",
+    "offline": "node src/index.js --offline",
+    "engine": "node src/engine-run.js",
+    "db:setup": "node src/db-setup.js",
+    "db:check": "node src/db-check.js",
+    "fixtures": "node scripts/build-fixtures.js",
+    "build:demo": "node scripts/build-fixtures.js && node scripts/build-demo.js",
+    "test": "node --test test/smoke.test.js test/postgres.test.js"
+  },
+  "dependencies": {
+    "@slack/bolt": "3.22.0",
+    "dotenv": "16.4.5",
+    "express": "4.21.2",
+    "pg": "8.13.1"
+  }
+}

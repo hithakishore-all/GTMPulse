@@ -1,5 +1,7 @@
 # GTM Pulse
 
+> **© 2026 Hitha Kishore. All rights reserved.** Shared for portfolio viewing only. No copying, reuse or derivative work without written permission. See [LICENSE](LICENSE).
+
 **Everyone counts usage. GTM Pulse traces the recommendation to the buyer's reply.**
 
 GTM Pulse is the measurement and learning layer for an AI go-to-market toolkit (Account Focus, Buying Group Intelligence, GTM Orbit and SalesLore). For every AI recommendation it answers three questions: did the seller act on it, what did the buyer say back, and did anything move? It turns buyer replies and meeting notes into quote-backed signals (high intent, future buying, conditional, negative, product feedback, insufficient evidence), suggests the next step to the account owner, and reports adoption and ROI with honest labels: AI-assisted, AI-influenced and AI-attributable.
@@ -336,4 +338,4 @@ Full list: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright 2026 Hitha Kishore.
+© 2026 Hitha Kishore. All rights reserved. This repository is shared for portfolio viewing only; no permission is granted to copy, modify, distribute or use it without written consent. See [LICENSE](LICENSE). Versions published before December 7, 2026 were released under Apache 2.0.
